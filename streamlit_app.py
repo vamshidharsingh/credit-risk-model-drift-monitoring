@@ -491,10 +491,14 @@ def section_header(title: str, icon: str = "", caption: str = ""):
 
 def make_plotly_chart(fig: go.Figure, height: int = 450, title: str = ""):
     layout = dict(PLOTLY_LAYOUT)
-    # Charts with event labels above the plot ask for a taller header; keep it.
-    existing_top = fig.layout.margin.t
-    if existing_top is not None and existing_top > layout["margin"]["t"]:
-        layout["margin"] = dict(layout["margin"], t=existing_top)
+    # A chart that asked for more room than the shared template gives, for event
+    # labels above the plot or a legend below it, keeps the larger margin.
+    margin = dict(layout["margin"])
+    for side in ("t", "b"):
+        asked = getattr(fig.layout.margin, side)
+        if asked is not None and asked > margin[side]:
+            margin[side] = asked
+    layout["margin"] = margin
     fig.update_layout(**layout, height=height)
     if title:
         fig.update_layout(title_text=title)
@@ -619,10 +623,12 @@ def render_strategy_auc(strat_dict, x_title="Fiscal Year"):
         xaxis_title=x_title,
         yaxis_title="AUC-ROC",
         yaxis_range=[0.5, 1.0],
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        # Below the axis: the event labels occupy the space above the plot.
+        legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5),
     )
     add_event_annotations(fig)
-    make_plotly_chart(fig, 440, title="Model AUC by Retraining Strategy")
+    fig.update_layout(margin_b=96)
+    make_plotly_chart(fig, 480, title="Model AUC by Retraining Strategy")
 
 
 def render_retrain_events(strat_dict):
