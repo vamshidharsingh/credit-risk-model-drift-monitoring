@@ -1,5 +1,6 @@
 """Shared chart style — every chart in the dashboard and README uses this module."""
 
+import numpy as np
 import plotly.graph_objects as go
 import plotly.io as pio
 
@@ -91,13 +92,40 @@ def strategy_color(strategy: str) -> str:
     return CHART_PALETTE.get(strategy, MUTED)
 
 
+EVENT_LABEL_MARGIN = 124
+
+
 def add_event_annotations(
     fig: go.Figure,
     x_col_is_year: bool = True,
     y_frac: float = 0.95,
 ) -> go.Figure:
-    """Add vertical lines and labels for major real-world events."""
-    for year, label in EVENT_ANNOTATIONS.items():
+    """Add vertical lines and labels for major real-world events.
+
+    Only events inside the figure's own x range are drawn, so a chart that
+    ends in FY2018 does not show a 2020 marker with no data under it. Labels
+    sit above the plot area rather than over the data, which needs a taller
+    top margin than the shared template provides.
+    """
+    xs: list[float] = []
+    for trace in fig.data:
+        trace_x = getattr(trace, "x", None)
+        if trace_x is None:
+            continue
+        xs.extend(
+            float(v)
+            for v in trace_x
+            if isinstance(v, (int, float, np.integer, np.floating))
+            and not isinstance(v, bool)
+        )
+    if not xs:
+        return fig
+
+    events = {y: label for y, label in EVENT_ANNOTATIONS.items() if min(xs) <= y <= max(xs)}
+    if not events:
+        return fig
+
+    for year, label in events.items():
         fig.add_vline(
             x=year,
             line=dict(color=MUTED, width=1, dash="dot"),
@@ -105,14 +133,12 @@ def add_event_annotations(
                 text=label,
                 font=dict(size=10, color=MUTED),
                 textangle=-90,
-                yanchor="top",
-                xanchor="left",
-                xshift=3,
-                bgcolor="rgba(255,255,255,0.85)",
-                borderpad=2,
+                yanchor="bottom",
+                xanchor="center",
             ),
-            annotation_position="top right",
+            annotation_position="top",
         )
+    fig.update_layout(margin_t=EVENT_LABEL_MARGIN)
     return fig
 
 
@@ -122,9 +148,15 @@ def add_alert_bands(
     amber_threshold: float,
     y_max: float | None = None,
 ) -> go.Figure:
-    """Add coloured horizontal bands for alert levels (green, amber, red)."""
+    """Add coloured horizontal bands for alert levels (green, amber, red).
+
+    The top of the red band is kept above the amber threshold even when the
+    data never gets that high. Otherwise the red band is drawn downwards and
+    its label lands on top of the amber one.
+    """
     if y_max is None:
         y_max = max(amber_threshold * 2, 0.5)
+    y_max = max(y_max, amber_threshold * 1.1)
 
     fig.add_hrect(
         y0=0, y1=green_threshold,

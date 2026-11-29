@@ -30,6 +30,7 @@ from drift.config import (
     BRAND,
     CHART_PALETTE,
     INK,
+    PSI_COLOUR_CAP,
     REPORTS_DIR,
 )
 
@@ -489,7 +490,12 @@ def section_header(title: str, icon: str = "", caption: str = ""):
 
 
 def make_plotly_chart(fig: go.Figure, height: int = 450, title: str = ""):
-    fig.update_layout(**PLOTLY_LAYOUT, height=height)
+    layout = dict(PLOTLY_LAYOUT)
+    # Charts with event labels above the plot ask for a taller header; keep it.
+    existing_top = fig.layout.margin.t
+    if existing_top is not None and existing_top > layout["margin"]["t"]:
+        layout["margin"] = dict(layout["margin"], t=existing_top)
+    fig.update_layout(**layout, height=height)
     if title:
         fig.update_layout(title_text=title)
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -530,18 +536,27 @@ def build_heatmap_data(period_list):
     return heatmap_z, feature_names, period_list
 
 
+HEATMAP_CAPTION = (
+    "The five features that moved most in each period, so a feature appears here if it "
+    "was in the top five at least once. Pale means it was not among them that period. "
+    f"Colour stops at PSI {PSI_COLOUR_CAP:.0f}; above that the old and new distributions "
+    "barely overlap and the exact number carries no extra meaning. Hover for the value."
+)
+
+
 def render_heatmap(heatmap_z, feature_names, period_list, x_label_fn, x_title, title):
     fig = go.Figure(data=go.Heatmap(
         z=heatmap_z,
         x=[x_label_fn(p) for p in period_list],
         y=[readable_name(f) for f in feature_names],
+        zmin=0,
+        zmax=PSI_COLOUR_CAP,
         colorscale=[
-            [0, "#f0f9ff"],
-            [0.05, "#e0f2fe"],
+            [0.00, "#f0f9ff"],
             [0.10, "#bae6fd"],
             [0.25, "#fde68a"],
-            [0.50, "#fb923c"],
-            [1.0, "#dc2626"],
+            [0.60, "#fb923c"],
+            [1.00, "#dc2626"],
         ],
         hovertemplate="Feature: %{y}<br>Period: %{x}<br>PSI: %{z:.3f}<extra></extra>",
         colorbar=dict(
@@ -549,6 +564,8 @@ def render_heatmap(heatmap_z, feature_names, period_list, x_label_fn, x_title, t
             thickness=14,
             len=0.9,
             tickfont=dict(size=10),
+            tickvals=[0, 0.10, 0.25, 0.50, PSI_COLOUR_CAP],
+            ticktext=["0", "0.10", "0.25", "0.50", f"{PSI_COLOUR_CAP:.0f}+"],
         ),
     ))
     fig.update_layout(
@@ -646,6 +663,20 @@ def render_comparison_table(comparison, label=""):
     st.dataframe(comp_rows, use_container_width=True, hide_index=True)
 
 
+def champion_label(name: str) -> str:
+    """One naming scheme for models, whether they came from the baseline run or a retrain.
+
+    The pipeline names the baseline after its algorithm and retrained models after
+    their training years, which reads as two different things in the same column.
+    """
+    if not name:
+        return "Unknown"
+    if name.startswith("gbm_FY"):
+        years = name.removeprefix("gbm_FY").replace("-", " to ")
+        return f"Retrained on {years}"
+    return "Original baseline"
+
+
 def render_final_eval(strat_dict):
     for sname in ["never", "scheduled", "drift_triggered"]:
         s = strat_dict[sname]
@@ -657,7 +688,7 @@ def render_final_eval(strat_dict):
                     "Loans": f"{p['n_samples']:,}",
                     "Default Rate": f"{p['default_rate_pct']:.1f}%",
                     "AUC": f"{p['auc']:.4f}" if p["auc"] else "N/A",
-                    "Champion": p["champion"],
+                    "Champion": champion_label(p.get("champion", "")),
                 })
             st.dataframe(eval_rows, use_container_width=True, hide_index=True)
 
@@ -827,7 +858,7 @@ with tabs[tab_idx]:
         add_event_annotations(fig_psi)
         make_plotly_chart(fig_psi, 400, title="Score PSI with Alert Bands")
 
-        section_header("Top Feature Drift by Period", "", "PSI values for the top 5 drifting features, taken from drift replay")
+        section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
 
         heatmap_z, feature_names, _ = build_heatmap_data(periods)
         if heatmap_z:
@@ -1046,7 +1077,7 @@ if has_freddie:
         add_event_annotations(fig_fm_psi)
         make_plotly_chart(fig_fm_psi, 400, title="Score PSI with Alert Bands")
 
-        section_header("Top Feature Drift by Period")
+        section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
         fm_z, fm_feats, _ = build_heatmap_data(fm_periods)
         if fm_z:
             render_heatmap(
@@ -1095,7 +1126,7 @@ if has_uci:
         with c1:
             kpi_card("Total Clients", f"{n_uci:,}")
         with c2:
-            kpi_card("Baseline AUC", f"{cv_auc:.4f}", "Cross-validated", "neutral", accent="green")
+            kpi_card("Baseline AUC", f"{base_auc:.4f}", f"{cv_auc:.4f} cross-validated", "neutral", accent="green")
         with c3:
             kpi_card("Worst AUC", f"{worst_auc:.4f}", f"{worst_auc - base_auc:+.4f}", "negative", accent="red")
 
@@ -1188,7 +1219,7 @@ if has_uci:
                               annotation_font=dict(size=11, color="#0ea5e9"))
         make_plotly_chart(fig_uci_auc, 400, title="AUC Across Drift Phases")
 
-        section_header("Top Feature Drift by Period")
+        section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
         uci_z, uci_feats, _ = build_heatmap_data(uci_periods)
         if uci_z:
             render_heatmap(
@@ -1254,9 +1285,10 @@ compared using champion/challenger testing backed by bootstrap confidence interv
 | **Scheduled** | Retrain yearly using a 3 year rolling window |
 | **Triggered by Drift** | Retrain only when the drift alert is red |
 
-A challenger model must beat the sitting champion by at least 0.005 AUC on a
-comparison year it was not trained on, and that edge is confirmed with 200
-bootstrap iterations.
+A challenger model is promoted only when it clears two bars on a comparison
+year: it beats the sitting champion by at least 0.005 AUC, and the 200 round
+bootstrap interval for that gain stays above zero. An edge that could be noise
+is not enough.
 """)
         st.markdown("</div>", unsafe_allow_html=True)
 

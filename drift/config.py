@@ -172,6 +172,11 @@ ROLLING_WINDOW_YEARS = 3
 # ---------------------------------------------------------------------------
 # Charts and presentation
 # ---------------------------------------------------------------------------
+# Feature PSI saturates near 2*ln(1/PSI_FLOOR) when a bin empties entirely, so the
+# raw magnitude above ~1 carries no extra meaning. Colour scales stop here and the
+# true value stays in the hover text.
+PSI_COLOUR_CAP = 1.0
+
 CHART_PALETTE = {
     "champion": "#1e293b",
     "challenger": "#2563eb",

@@ -241,7 +241,10 @@ def _attempt_retrain(
         comp_y.values, champ_probs, chall_probs,
     )
 
-    promoted = chall_metrics.auc > champ_metrics.auc + PROMOTION_AUC_THRESHOLD
+    # Both conditions must hold: the gain must be big enough to be worth a model
+    # swap, and the bootstrap interval must exclude zero so it is not just noise.
+    beats_threshold = chall_metrics.auc > champ_metrics.auc + PROMOTION_AUC_THRESHOLD
+    promoted = beats_threshold and ci_lo > 0
 
     event = RetrainEvent(
         period=period,
