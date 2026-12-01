@@ -3,7 +3,7 @@
 Measures how much a loan default model loses as the world changes around it, and what each retraining policy is worth in return. Built for credit risk and model governance teams.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-69%20passing-16a34a)
+![Tests](https://img.shields.io/badge/tests-76%20passing-16a34a)
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Datasets](https://img.shields.io/badge/datasets-3-2563eb)
 
@@ -101,6 +101,8 @@ Blue bars are the 13 years where the retrained model beat the original, red bars
 ![Bar chart of the share of SBA loans charged off within five years, by fiscal year, peaking at 27.5% for FY2007 loans](docs/images/chart_default_rate_by_year.png)
 
 Default rates on SBA 7(a) loans ran near 8% through the late 1990s, peaked at 27.5% for loans approved in FY2007, then settled between 3% and 5%. A model trained before this had no way to anticipate it.
+
+**Why the pandemic years default less.** The chart above covers the monitoring years, FY1996 to FY2018. The three held back years sit lower still: 3.9% for FY2019, then 2.58% for FY2020 and 2.61% for FY2021. Both pandemic years are complete, because the five year outcome window runs from the end of the fiscal year and FY2021 closed on 30 September 2026, the date of this data extract. The share of loans with a known outcome is normal for both, 86.2% and 86.9% against 87.3% for FY2015, so the low rate is not missing data. Under the CARES Act the SBA paid six months of principal and interest on 7(a) loans, which kept many borrowers current. The years are kept in so the results still cover the pandemic.
 
 ## How it works
 
@@ -222,7 +224,7 @@ credit-risk-model-drift-monitoring/
 ├── docs/
 │   ├── decisions.md       Every design decision and the reasoning behind it
 │   └── images/            Screenshots used in this README
-├── tests/                 69 tests covering drift maths, labels, splits and retraining
+├── tests/                 76 tests covering drift maths, labels, splits and retraining
 └── WALKTHROUGH.md         The same story in plain English, for non specialists
 ```
 

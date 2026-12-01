@@ -356,7 +356,7 @@ Prediction volume and input null rates, which catch pipeline breakage faster tha
 So the dashboard never trains anything. It renders exactly what the pipeline produced, it starts instantly, and anyone can clone the repository and see the real results without the raw data, which cannot be redistributed anyway.
 
 **What is tested?**
-69 tests. 31 on the drift mathematics, including the binary indicator case that naive quantile binning gets wrong, empty inputs, unseen categories and the alert rule. 12 on label delay, which is the no look ahead guarantee. 10 on label derivation, including boundary cases exactly at the five year mark. 9 on the champion and challenger comparison window, including the real replay years where no fair comparison exists. 7 on the split rule.
+76 tests. 31 on the drift mathematics, including the binary indicator case that naive quantile binning gets wrong, empty inputs, unseen categories and the alert rule. 16 on retraining: the comparison window, including the real replay years where no fair comparison exists, and the promotion rule, including the real case that the margin alone would have let through. 12 on label delay, which is the no look ahead guarantee. 10 on label derivation, including boundary cases exactly at the five year mark. 7 on the split rule.
 
 ### On judgement
 

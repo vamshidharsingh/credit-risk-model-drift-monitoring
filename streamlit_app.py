@@ -770,6 +770,40 @@ def champion_label(name: str) -> str:
     return "Original baseline"
 
 
+PERIOD_DETAIL_CAPTION = (
+    "One row per period. The alert comes from the Score PSI column alone. "
+    "Features drifted counts the inputs whose PSI passed 0.25, and AUC drop is "
+    "how far below the reference year the model scored. Both are shown for "
+    "context, to say why a period looks the way it does, and neither one "
+    "changes the alert."
+)
+
+
+def render_period_detail(
+    period_list, period_label="Fiscal Year", count_label="Loans", extra=None,
+):
+    """Per-period table: the alert, plus the two measures that do not set it."""
+    rows = []
+    for p in period_list:
+        row = {period_label: p["period"]}
+        if extra:
+            row.update(extra(p))
+        auc = p.get("auc")
+        drop = p.get("auc_drop")
+        row.update({
+            count_label: f"{p['n_samples']:,}",
+            "Default Rate": f"{p['default_rate_pct']:.1f}%",
+            "Score PSI": f"{p['score_psi']:.4f}",
+            "Alert": p["overall_alert"].upper(),
+            "Features Drifted": p.get("n_features_red", 0),
+            "AUC": f"{auc:.4f}" if auc is not None else "N/A",
+            # Unsigned: a leading "+" on a column named Drop reads as an increase.
+            "AUC Drop": f"{drop:.4f}" if drop is not None else "N/A",
+        })
+        rows.append(row)
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+
+
 def render_final_eval(strat_dict):
     for sname in ["never", "scheduled", "drift_triggered"]:
         s = strat_dict[sname]
@@ -944,6 +978,14 @@ with tabs[tab_idx]:
         )
         add_event_annotations(fig_def)
         make_plotly_chart(fig_def, 360, title="Default Rate by Fiscal Year")
+
+        st.markdown(
+            f'<div class="chart-note">Monitoring years only, FY{periods[0]["period"]} '
+            f'to FY{periods[-1]["period"]}. The three held back years are lower again, '
+            "and FY2020 and FY2021 lowest of all: see the note under Final Evaluation "
+            "on the Strategy Comparison tab for why.</div>",
+            unsafe_allow_html=True,
+        )
     else:
         st.info("SBA data not yet processed. Run the pipeline to see Overview results.")
 
@@ -1022,6 +1064,9 @@ with tabs[tab_idx]:
         )
         add_event_annotations(fig_auc_base)
         make_plotly_chart(fig_auc_base, 400, title="Baseline Model AUC Degradation")
+
+        section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
+        render_period_detail(periods, period_label="Fiscal Year")
     else:
         st.info("SBA data not yet processed. Run the pipeline to see Drift Analysis.")
 
@@ -1256,6 +1301,9 @@ if has_freddie:
                 "Feature PSI Heatmap",
             )
 
+        section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
+        render_period_detail(fm_periods, period_label="Origination Year")
+
         render_strategy_auc(fm_strats, x_title="Origination Year")
 
         section_header("Strategy Comparison")
@@ -1405,20 +1453,16 @@ if has_uci:
                 "Feature PSI Heatmap",
             )
 
-        section_header("Period Detail")
-        detail_rows = []
-        for p in uci_periods:
-            detail_rows.append({
-                "Period": p["period"],
+        section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
+        render_period_detail(
+            uci_periods,
+            period_label="Period",
+            count_label="Clients",
+            extra=lambda p: {
                 "Phase": p["phase"].title(),
                 "Drift Intensity": f"{p['drift_intensity']:.2f}",
-                "Samples": p["n_samples"],
-                "Default Rate": f"{p['default_rate_pct']:.1f}%",
-                "Score PSI": f"{p['score_psi']:.4f}",
-                "AUC": f"{p['auc']:.4f}" if p["auc"] else "N/A",
-                "Alert": p["overall_alert"].upper(),
-            })
-        st.dataframe(detail_rows, use_container_width=True, hide_index=True)
+            },
+        )
 
 # ============================================================================
 # TAB — About

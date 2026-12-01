@@ -1,7 +1,8 @@
 """Tests for the champion/challenger comparison window."""
 
+from drift.config import PROMOTION_AUC_THRESHOLD
 from drift.label_delay import known_periods
-from drift.retrain import select_comparison_window
+from drift.retrain import select_comparison_window, should_promote
 
 SBA_USABLE = list(range(1991, 2022))
 SBA_REFERENCE = list(range(1991, 1996))
@@ -65,3 +66,37 @@ class TestRealReplayYears:
         comparison_year, training_years = window
         assert comparison_year not in FREDDIE_REFERENCE
         assert comparison_year not in training_years
+
+
+class TestShouldPromote:
+    """A challenger needs a big enough gain AND an interval that excludes zero."""
+
+    def test_promotes_when_both_conditions_hold(self):
+        assert should_promote(0.8000, 0.8100, ci_lo=0.0040) is True
+
+    def test_rejects_when_the_gain_is_too_small(self):
+        assert should_promote(0.8000, 0.8020, ci_lo=0.0010) is False
+
+    def test_rejects_when_the_interval_includes_zero(self):
+        """A gain past the margin is still refused if it could be noise."""
+        assert should_promote(0.8000, 0.8100, ci_lo=-0.0026) is False
+
+    def test_rejects_when_the_interval_touches_zero(self):
+        assert should_promote(0.8000, 0.8100, ci_lo=0.0) is False
+
+    def test_rejects_a_gain_exactly_on_the_threshold(self):
+        """The margin is strict, so a tie does not justify a model swap."""
+        champion = 0.8000
+        assert should_promote(
+            champion, champion + PROMOTION_AUC_THRESHOLD, ci_lo=0.0040,
+        ) is False
+
+    def test_rejects_when_the_challenger_is_worse(self):
+        assert should_promote(0.8100, 0.8000, ci_lo=-0.0200) is False
+
+    def test_freddie_mac_2017_is_refused(self):
+        """The real case: clears the margin by 0.0056, interval still spans zero.
+
+        Promoted under the margin-only rule, refused once the interval counts.
+        """
+        assert should_promote(0.8029, 0.8085, ci_lo=-0.0026) is False

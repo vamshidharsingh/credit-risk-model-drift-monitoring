@@ -234,6 +234,31 @@ def select_comparison_window(
     return comparison_year, earlier_known[-window:]
 
 
+# ── Promotion rule ─────────────────────────────────────────────────────────
+
+
+def should_promote(
+    champion_auc: float,
+    challenger_auc: float,
+    ci_lo: float,
+    threshold: float = PROMOTION_AUC_THRESHOLD,
+) -> bool:
+    """Decide whether a challenger replaces the sitting champion.
+
+    Both conditions must hold:
+
+    1. The gain clears `threshold`, so it is big enough to be worth a model
+       swap, which in a real organisation costs validation and sign-off.
+    2. The lower end of the bootstrap interval for that gain is above zero,
+       so the gain is unlikely to be sampling noise.
+
+    Checking only the first lets a model through on a margin whose own
+    interval still includes "no improvement at all".
+    """
+    beats_threshold = challenger_auc > champion_auc + threshold
+    return beats_threshold and ci_lo > 0
+
+
 # ── Attempt retrain ────────────────────────────────────────────────────────
 
 
@@ -275,10 +300,7 @@ def _attempt_retrain(
         comp_y.values, champ_probs, chall_probs,
     )
 
-    # Both conditions must hold: the gain must be big enough to be worth a model
-    # swap, and the bootstrap interval must exclude zero so it is not just noise.
-    beats_threshold = chall_metrics.auc > champ_metrics.auc + PROMOTION_AUC_THRESHOLD
-    promoted = beats_threshold and ci_lo > 0
+    promoted = should_promote(champ_metrics.auc, chall_metrics.auc, ci_lo)
 
     event = RetrainEvent(
         period=period,
