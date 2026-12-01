@@ -378,48 +378,50 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
 @st.cache_data
+def _read_report(name: str, fingerprint: tuple[float, int]) -> dict:
+    """Parse one report. `fingerprint` is part of the cache key, not used here.
+
+    Without it these loaders take no arguments, so the cache has nothing to
+    key on and keeps returning the first result it ever produced. That matters
+    on deploy: the host reruns the script in the same process when it pulls new
+    code, so a new app would go on showing the old numbers until someone
+    restarted it by hand. Passing the file's timestamp and size in makes a
+    changed report a different cache entry, and it is picked up on its own.
+    """
+    path = REPORTS_DIR / name
+    if not path.exists():
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def load_report(name: str) -> dict:
+    """Load a report from reports/, re-reading it whenever the file changes."""
+    path = REPORTS_DIR / name
+    if not path.exists():
+        return {}
+    stat = path.stat()
+    return _read_report(name, (stat.st_mtime, stat.st_size))
+
+
 def load_drift_results() -> dict:
-    path = REPORTS_DIR / "sba_drift_replay.json"
-    if not path.exists():
-        return {}
-    with open(path) as f:
-        return json.load(f)
+    return load_report("sba_drift_replay.json")
 
 
-@st.cache_data
 def load_strategy_results() -> dict:
-    path = REPORTS_DIR / "sba_strategy_comparison.json"
-    if not path.exists():
-        return {}
-    with open(path) as f:
-        return json.load(f)
+    return load_report("sba_strategy_comparison.json")
 
 
-@st.cache_data
 def load_uci_results() -> dict:
-    path = REPORTS_DIR / "uci_drift_benchmark.json"
-    if not path.exists():
-        return {}
-    with open(path) as f:
-        return json.load(f)
+    return load_report("uci_drift_benchmark.json")
 
 
-@st.cache_data
 def load_freddie_drift_results() -> dict:
-    path = REPORTS_DIR / "freddie_drift_replay.json"
-    if not path.exists():
-        return {}
-    with open(path) as f:
-        return json.load(f)
+    return load_report("freddie_drift_replay.json")
 
 
-@st.cache_data
 def load_freddie_strategy_results() -> dict:
-    path = REPORTS_DIR / "freddie_strategy_comparison.json"
-    if not path.exists():
-        return {}
-    with open(path) as f:
-        return json.load(f)
+    return load_report("freddie_strategy_comparison.json")
 
 
 drift_data = load_drift_results()
