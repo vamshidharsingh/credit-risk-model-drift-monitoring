@@ -251,6 +251,32 @@ div[data-testid="stDataFrame"] {
     padding: 20px;
 }
 
+/* One line caption directly under a chart */
+.chart-note {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #64748b;
+    padding: 2px 4px 0 4px;
+    margin: -8px 0 18px 0;
+}
+
+/* Explanatory note under a table or chart */
+.note-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #1e40af;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0 4px 0;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: #475569;
+}
+.note-card strong {
+    color: #0f172a;
+    font-weight: 600;
+}
+
 /* Metric highlight */
 .metric-highlight {
     background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
@@ -580,7 +606,7 @@ def render_heatmap(heatmap_z, feature_names, period_list, x_label_fn, x_title, t
     make_plotly_chart(fig, title=title)
 
 
-def render_alert_timeline(period_list, x_title="Fiscal Year"):
+def render_alert_timeline(period_list, x_title="Fiscal Year", height: int = 190):
     years = [p["period"] for p in period_list]
     alerts = [p["overall_alert"] for p in period_list]
     fig = go.Figure()
@@ -601,7 +627,7 @@ def render_alert_timeline(period_list, x_title="Fiscal Year"):
         xaxis_title=x_title,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
     )
-    make_plotly_chart(fig, 190, title="Alert Timeline")
+    make_plotly_chart(fig, height, title="Alert Timeline")
 
 
 def render_strategy_auc(strat_dict, x_title="Fiscal Year"):
@@ -610,13 +636,22 @@ def render_strategy_auc(strat_dict, x_title="Fiscal Year"):
         s = strat_dict[sname]
         per_years = [p["period"] for p in s["periods"]]
         per_aucs = [p["auc"] for p in s["periods"]]
+        # The three policies sit exactly on top of one another for long stretches,
+        # so each is drawn so the ones beneath it stay visible: a thick plain
+        # underlay for the baseline, a normal line for the schedule, and a dashed
+        # line on top for the trigger.
+        style = {
+            "never": dict(width=5, dash="solid", marker=5),
+            "scheduled": dict(width=2.5, dash="solid", marker=6),
+            "drift_triggered": dict(width=2, dash="dash", marker=5),
+        }[sname]
         fig.add_trace(go.Scatter(
             x=per_years,
             y=per_aucs,
             mode="lines+markers",
             name=strat_labels[sname],
-            line=dict(color=strat_colors[sname], width=2.5),
-            marker=dict(size=6),
+            line=dict(color=strat_colors[sname], width=style["width"], dash=style["dash"]),
+            marker=dict(size=style["marker"]),
             hovertemplate=f"{strat_labels[sname]}<br>%{{x}}<br>AUC: %{{y:.4f}}<extra></extra>",
         ))
     fig.update_layout(
@@ -629,6 +664,58 @@ def render_strategy_auc(strat_dict, x_title="Fiscal Year"):
     add_event_annotations(fig)
     fig.update_layout(margin_b=96)
     make_plotly_chart(fig, 480, title="Model AUC by Retraining Strategy")
+
+    st.markdown(
+        f'<div class="chart-note">{_strategy_auc_note(strat_dict)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _strategy_auc_note(strat_dict) -> str:
+    """Explain which of the three lines overlap, so an overlap is not read as a bug."""
+    def series(name):
+        return {p["period"]: p["auc"] for p in strat_dict[name]["periods"]}
+
+    never, sched, trig = series("never"), series("scheduled"), series("drift_triggered")
+    head = (
+        "Each line is the AUC the sitting champion scored on that year's loans, "
+        "under one retraining policy. Higher is better. "
+    )
+
+    if trig == never:
+        return head + (
+            "Triggered by Drift lies exactly on top of Never Retrain because no period "
+            "raised a red alert, so it never retrained at all. The gap to Scheduled is "
+            "what the alert rule costs on this dataset."
+        )
+    if trig == sched:
+        return head + (
+            "Triggered by Drift lies exactly on top of Scheduled because every period "
+            "raised a red alert, so the trigger fired every year and the two policies "
+            "became the same thing."
+        )
+
+    split = next((y for y in sorted(never) if trig[y] != never[y]), None)
+    events = strat_dict["drift_triggered"].get("retrain_events", [])
+    first_promoted = next((e["period"] for e in events if e["promoted"]), None)
+
+    if split and first_promoted:
+        tail = (
+            f"Triggered by Drift sits on top of Never Retrain while the alerts are "
+            f"green, promotes its first new model in {first_promoted}, and so scores "
+            f"differently from {split} onward, converging on Scheduled. "
+        )
+    elif split:
+        tail = (
+            f"Triggered by Drift sits on top of Never Retrain until {split}, then "
+            "retrains and converges on Scheduled. "
+        )
+    else:
+        tail = ""
+
+    return head + tail + (
+        "Where two lines overlap they are genuinely identical, not hidden."
+    )
 
 
 def render_retrain_events(strat_dict):
@@ -720,9 +807,13 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("**Alert Thresholds**")
     st.markdown(
-        f"- Green: PSI < {ALERT_GREEN_SCORE_PSI}\n"
+        "Each period's alert comes from one measure: how far the model's own "
+        "score distribution has moved from the reference years (Score PSI)."
+    )
+    st.markdown(
+        f"- Green: PSI below {ALERT_GREEN_SCORE_PSI}\n"
         f"- Amber: {ALERT_GREEN_SCORE_PSI} to {ALERT_AMBER_SCORE_PSI}\n"
-        f"- Red: PSI > {ALERT_AMBER_SCORE_PSI}"
+        f"- Red: PSI above {ALERT_AMBER_SCORE_PSI}"
     )
 
 
@@ -766,7 +857,13 @@ with tabs[tab_idx]:
         with c1:
             kpi_card("Periods", str(n_periods))
         with c2:
-            kpi_card("Red Alerts", str(n_red), f"{n_red}/{n_periods}", "negative", accent="red")
+            kpi_card(
+                "Alerts",
+                f"{n_green}G / {n_amber}A / {n_red}R",
+                f"{n_red} of {n_periods} periods red",
+                "negative" if n_red else "neutral",
+                accent="red" if n_red else "green",
+            )
         with c3:
             kpi_card("Loans Scored", f"{total_loans:,}")
 
@@ -788,6 +885,33 @@ with tabs[tab_idx]:
             render_alert_timeline(periods)
 
         with col_right:
+            first_red = next(
+                (p["period"] for p in periods if p["overall_alert"] == "red"), None
+            )
+            green_run = 0
+            for p_ in periods:
+                if p_["overall_alert"] != "green":
+                    break
+                green_run += 1
+            if first_red is None:
+                alert_story = (
+                    "The model's score distribution stays inside the green band in every "
+                    "monitoring period, so no period is flagged."
+                )
+            else:
+                first_break = periods[green_run]
+                amber_clause = (
+                    f"crosses into amber in FY{first_break['period']} and turns red in "
+                    f"FY{first_red}"
+                    if first_break["overall_alert"] == "amber"
+                    else f"turns red in FY{first_red}"
+                )
+                alert_story = (
+                    f"The model's score distribution held inside the green band for the "
+                    f"first {green_run} years, against the FY1991 to 1995 reference. It "
+                    f"{amber_clause}, then never comes back, through the housing boom, "
+                    "the 2007 to 2009 crisis and the tighter lending that followed."
+                )
             st.markdown(
                 '<div class="summary-card">'
                 "<h4 style='margin:0 0 12px 0; font-size:1rem; color:#0f172a;'>Alert Summary</h4>"
@@ -797,9 +921,7 @@ with tabs[tab_idx]:
                 f'<span class="alert-badge alert-red">Red: {n_red}</span>'
                 "</div>"
                 "<div style='margin-top:16px; font-size:0.85rem; color:#64748b;'>"
-                "All monitoring periods show red drift alerts, driven by the 2007 to 2009 "
-                "crisis and by SBA starting to record interest rates in FY2009, a field "
-                "that was empty for every loan before then."
+                f"{alert_story}"
                 "</div>"
                 "</div>",
                 unsafe_allow_html=True,
@@ -947,6 +1069,20 @@ with tabs[tab_idx]:
         section_header("Final Evaluation (FY2019 to 2021)", "", "Scored exactly once with each strategy's final champion model, never used to choose anything")
         render_final_eval(strats)
 
+        st.markdown(
+            '<div class="note-card">'
+            "<strong>Why FY2020 and FY2021 default less.</strong> Both years are "
+            "complete: the five year outcome window runs from the end of the fiscal "
+            "year, so FY2021 closed on 30 September 2026, the date of this data "
+            "extract. The share of loans with a known outcome is normal for both "
+            "(86.2% and 86.9%, against 87.3% for FY2015), so the low rate is not "
+            "missing data. Under the CARES Act the SBA paid six months of principal "
+            "and interest on 7(a) loans, which kept many borrowers current through "
+            "the pandemic. The years are kept in so the results still cover it."
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
         st.markdown("<br>", unsafe_allow_html=True)
 
         section_header("AUC Lift from Retraining", "", "Difference in AUC between the scheduled retrained model and the original at each monitoring period")
@@ -1018,10 +1154,16 @@ if has_freddie:
         with c1:
             kpi_card("Periods", str(fm_n_periods))
         with c2:
+            if fm_n_red:
+                fm_alert_note = f"{fm_n_red} of {fm_n_periods} periods red"
+                fm_alert_tone = "negative"
+            else:
+                fm_alert_note = f"score drift stayed green in all {fm_n_periods}"
+                fm_alert_tone = "neutral"
             kpi_card(
                 "Alerts",
                 f"{fm_n_green}G / {fm_n_amber}A / {fm_n_red}R",
-                f"{fm_n_red} red alerts", "negative" if fm_n_red > fm_n_green else "neutral",
+                fm_alert_note, fm_alert_tone,
             )
         with c3:
             kpi_card("Loans Scored", f"{fm_total_loans:,}")
@@ -1034,15 +1176,37 @@ if has_freddie:
         with c6:
             kpi_card("Worst AUC", f"{fm_worst_auc:.4f}", f"{fm_worst_auc - fm_base_auc:+.4f}", "negative", accent="red")
 
+        if not fm_n_red and not fm_n_amber:
+            fm_peak_psi = max(p["score_psi"] for p in fm_periods)
+            fm_peak_year = max(fm_periods, key=lambda p: p["score_psi"])["period"]
+            st.markdown(
+                '<div class="note-card">'
+                "<strong>Green every year, and the model still got worse.</strong> "
+                f"Score PSI peaks at just {fm_peak_psi:.4f} in {fm_peak_year}, far below "
+                "the 0.10 amber line, so no period is flagged. Yet default rates swing "
+                f"from {min(p['default_rate_pct'] for p in fm_periods):.2f}% to "
+                f"{max(p['default_rate_pct'] for p in fm_periods):.2f}% and AUC falls from "
+                f"{fm_base_auc:.4f} to {fm_worst_auc:.4f}. The model keeps ranking "
+                "borrowers in much the same order, so the shape of its output barely "
+                "moves even as the population behind it changes. This is the honest "
+                "limit of watching the score alone: on this book it would have reported "
+                "nothing wrong for 17 years. The feature view below is where the drift "
+                "actually shows."
+                "</div>",
+                unsafe_allow_html=True,
+            )
+
         st.markdown("<br>", unsafe_allow_html=True)
 
         col_left, col_right = st.columns(2)
 
         with col_left:
-            render_alert_timeline(fm_periods, x_title="Origination Year")
+            render_alert_timeline(fm_periods, x_title="Origination Year", height=230)
 
         with col_right:
-            section_header("Default Rate Over Time")
+            # No section header here: the left column has none either, and the chart
+            # titles already name both. A header on one side only pushes this chart
+            # down and the two stop lining up.
             fig_fm_def = go.Figure()
             fig_fm_def.add_trace(go.Bar(
                 x=[p["period"] for p in fm_periods],
@@ -1141,7 +1305,14 @@ if has_uci:
             kpi_card("Recovery AUC", f"{final_auc:.4f}", f"{final_auc - worst_auc:+.4f}", "positive", accent="green")
         with c5:
             n_uci_red = sum(1 for p in uci_periods if p["overall_alert"] == "red")
-            kpi_card("Red Alerts", str(n_uci_red), f"{n_uci_red}/{len(uci_periods)}", "negative")
+            n_uci_amber = sum(1 for p in uci_periods if p["overall_alert"] == "amber")
+            n_uci_green = sum(1 for p in uci_periods if p["overall_alert"] == "green")
+            kpi_card(
+                "Alerts",
+                f"{n_uci_green}G / {n_uci_amber}A / {n_uci_red}R",
+                f"{n_uci_red} of {len(uci_periods)} periods red",
+                "negative", accent="red",
+            )
         with c6:
             kpi_card("Drift Phases", "4", "Simulated progression", "neutral")
 
@@ -1274,8 +1445,11 @@ numeric and categorical features are engineered and baseline models (Logistic
 Regression and Gradient Boosting) are trained with time ordered cross validation.
 Third, the baseline is scored against each subsequent year, and drift is measured
 with PSI, KS, and chi square tests. Each period gets a green, amber, or red alert
-based on how far the data has shifted. Fourth, three retraining strategies are
-compared using champion/challenger testing backed by bootstrap confidence intervals.
+from one of those measures: how far the model's own score distribution has moved
+from the reference years. Individual feature drift and any drop in accuracy are
+reported beside it, but they do not set the alert. Fourth, three retraining
+strategies are compared using champion/challenger testing backed by bootstrap
+confidence intervals.
 """)
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -1308,13 +1482,14 @@ and were never used to pick models or tune anything. Seeds, thresholds, and
 splits are all fixed so results are fully reproducible. Raw data stays out of
 the repository; only code and aggregated outputs are committed.
 
-Alert thresholds for Score PSI:
+One measure sets each period's alert, the Score PSI, so a colour on this
+dashboard always means the same thing:
 
-| Level | PSI Range |
-|-------|-----------|
-| Green | Below 0.10 |
-| Amber | 0.10 to 0.25 |
-| Red | Above 0.25 |
+| Level | Score PSI | Meaning |
+|-------|-----------|---------|
+| Green | Below 0.10 | Scores look like the reference years |
+| Amber | 0.10 to 0.25 | Noticeable shift, worth watching |
+| Red | Above 0.25 | Large shift, the model is scoring a different population |
 """)
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -1339,10 +1514,20 @@ with 50,000 sample loans per vintage year. A loan counts as defaulted if it goes
 within 24 months of origination.
 
 Default rates reached 6.2% for 2007 vintages during the financial crisis and 4.6%
-for 2019 vintages. The drift pattern here is more varied than SBA, which flagged
-red on every period. Freddie Mac produced 1 green, 3 amber, and 13 red alerts
-across its monitoring years. Retraining lifted the final evaluation AUC from 0.753
-to 0.784.
+for 2019 vintages, and AUC slid from 0.809 in 2004 to 0.680 in 2019.
+
+Despite that, score drift never leaves the green band: PSI runs from 0.005 to a
+peak of 0.058, so all 17 monitoring periods are green. The model keeps ordering
+borrowers in much the same way even as the population changes, so the shape of its
+output hardly moves. Because the drift trigger only fires on a red alert, it never
+fires here, and that policy returns exactly the same numbers as never retraining.
+A fixed yearly schedule, which ignores the alert, lifted the final evaluation AUC
+from 0.753 to 0.770.
+
+This is the clearest limitation in the project and it is kept visible on purpose.
+Watching the model's output alone would have reported nothing wrong on this book
+for seventeen years. Watching the features would have shown the drift from the
+start.
 """)
         st.markdown("</div>", unsafe_allow_html=True)
 

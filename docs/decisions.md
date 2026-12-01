@@ -131,19 +131,41 @@ Every design choice and the reason behind it.
 **Reason:** Quantile bins collapse on constant features (e.g. `interest_rate_missing` = 1 for all reference loans). Value-based binning correctly detects the shift when the feature later takes new values.
 
 ### Alert classification
-**Decision:** Three-level alerts (green/amber/red) driven by the worst of:
-1. Score PSI: green < 0.10, amber 0.10–0.25, red > 0.25
-2. Feature count: if ≥3 features are red (PSI > 0.25) → overall red; if ≥3 amber → overall amber
-3. AUC drop: if AUC drops ≥ 0.02 from reference → amber
+**Decision:** Three-level alerts (green/amber/red) driven by Score PSI alone:
+green < 0.10, amber 0.10–0.25, red > 0.25.
 
-**Reason:** Matches the thresholds in config. Score PSI catches model-level drift; feature count catches broad population shifts; AUC drop catches performance degradation that drift metrics might miss.
+Feature-level drift (`feature_alert`) and the drop in AUC (`auc_alert`) are still
+computed and written to the reports, and both appear on the dashboard, but they do
+not set the period's alert.
+
+**Reason:** Revised 2026-12-01 at the client's instruction. The original rule took
+the worst of three checks — Score PSI, a count of red features, and an AUC drop —
+which made a colour hard to read: the same red could mean the model's scores had
+moved, or that three unrelated columns had shifted, or that accuracy had slipped.
+One measure makes the colour mean one thing, and it is the measure a credit team
+acts on: how far the model's own output distribution has moved from the reference.
+
+**Known cost of this choice, stated before it was made:** Freddie Mac's Score PSI
+never exceeds 0.058, so every one of its 17 monitoring periods is now green, the
+drift-triggered strategy never fires there, and it becomes identical to never
+retraining. The contrast case between the two retraining policies therefore moves
+from Freddie Mac to SBA, where 13 of 23 periods are red. See "Scheduled vs
+drift-triggered on SBA" below.
 
 ### Index reset in train_baseline
 **Decision:** Reset DataFrame indices after filtering to reference years, so that time-ordered CV fold indices (which use `.iloc`) work correctly on non-contiguous indices.
 **Reason:** When the full labelled DataFrame is filtered to reference years only, the original index is non-contiguous. The CV fold function returns positional indices via `.index.to_numpy()` that must match `.iloc` semantics.
 
 ### SBA drift replay results
-**Decision:** All 23 monitoring years (FY1996–FY2018) flagged as red alerts. This is correct — the GBM baseline trained on FY1991–1995 becomes increasingly outdated.
+**Decision:** 23 monitoring years (FY1996–FY2018) replayed against the FY1991–1995
+reference. Alert mix under the Score PSI rule: **9 green (FY1996–FY2004), 1 amber
+(FY2005), 13 red (FY2006–FY2018)**.
+
+The score distribution holds for the first nine years, tips into amber as the
+housing boom changes the loan book, and goes red from FY2006 without returning.
+Under the earlier worst-of-three rule every period was red, because feature-level
+drift was present from the start; that hid the point at which the model's own
+output actually moved.
 **Key findings:**
 - **Dominant drift driver:** `interest_rate_missing` (PSI up to 18.4). Interest rate was 100% missing for every loan through FY2008, 11% missing in FY2009, and fully populated from FY2010 onward. `FixedorVariableInterestInd` (PSI 18.0) and `InitialInterestRate` (PSI 15.1) show the same pattern.
 - **Score PSI timeline:** Starts at 0.003 (FY1996, green), rises to 0.12 (FY2005, amber), peaks at 1.1 (FY2012, red), then gradually declines.
@@ -158,39 +180,82 @@ Every design choice and the reason behind it.
 **Reason:** This is a retrospective analysis. The drift metrics (PSI, KS, chi-square) are computable in real-time since they don't need labels. AUC is a bonus metric that validates whether drift corresponds to performance degradation.
 
 ### Freddie Mac drift replay results
-**Decision:** All 17 monitoring years (2004–2020) replayed against the 1999–2003 reference. Alert mix: 1 green, 3 amber, 13 red.
-**Key findings:**
-- **Alerts are driven entirely by feature drift.** Score PSI never leaves green, peaking at 0.058 in 2016. Every red period comes from the feature-count trigger, not from score drift. Monitoring the model output alone would have detected nothing across the whole window.
-- **Dominant drift drivers:** `channel` and `original_interest_rate` appear in the top three drifting features in all 13 red periods; `original_upb` in 8 of them.
-- **Alert timeline:** 2004 green, 2005–2007 amber, 2008 onward red. The calm years sit at the start, unlike SBA.
-- **Model degradation:** GBM AUC falls from 0.8087 (2004) to a low of 0.6795 (2019), recovering slightly to 0.7029 (2020).
-- **Default rates:** 0.65% to 6.19%, peaking on 2007 vintages.
+**Decision:** All 17 monitoring years (2004–2020) replayed against the 1999–2003 reference. Alert mix under the Score PSI rule: **17 green, 0 amber, 0 red**.
 
-**Reason:** This is the contrast case for SBA. Because Freddie Mac has genuinely quiet periods, it is the dataset where drift-triggered retraining can differ from a fixed schedule, which is what makes the Stage 4 comparison meaningful.
+**Key findings:**
+- **Score drift never leaves green.** Score PSI runs from 0.0050 to a peak of 0.0575 in 2016, well under the 0.10 amber line, in every one of the 17 years. On the model's own output this book looks completely stable.
+- **It is not stable.** Feature drift is substantial throughout: `channel` and `original_interest_rate` are among the top three drifting features in most years and `original_upb` in 8 of them. Default rates swing from 0.65% to 6.19%, peaking on 2007 vintages. GBM AUC slides from 0.8087 (2004) to a low of 0.6795 (2019), recovering slightly to 0.7029 (2020).
+- **Why the score holds while the inputs move.** PSI on the score measures the shape of the output distribution, not its calibration or its accuracy. The GBM's ordering of borrowers survives the crisis, so the distribution of scores it emits barely changes even as the population behind them does.
+- **Under the previous worst-of-three rule this dataset read 1 green, 3 amber, 13 red,** every non-green period coming from the feature count rather than score drift.
+
+**Reason:** This is now the project's clearest limitation rather than its contrast case, and it is worth keeping for exactly that reason. A score-based alert reports nothing wrong here for seventeen straight years while the model loses 0.13 AUC. Any team adopting a score-only trigger needs the feature-level view beside it.
 
 ## Stage 4: Retraining Strategies
 
 ### Champion/challenger comparison
-**Decision:** At each retraining opportunity, train a challenger GBM on a 3-year rolling window (ROLLING_WINDOW_YEARS=3), hold out the most recent known year for comparison, and bootstrap the AUC difference (N_BOOTSTRAP_FAST=200). Promote the challenger only if its AUC exceeds the champion's by PROMOTION_AUC_THRESHOLD (0.005).
-**Reason:** Prevents model churn from noisy AUC comparisons. The bootstrap CI gives confidence that the improvement is real, not just sampling noise.
+**Decision:** At each retraining opportunity, train a challenger GBM on a 3-year rolling window (ROLLING_WINDOW_YEARS=3), hold out the most recent known year for comparison, and bootstrap the AUC difference (N_BOOTSTRAP_FAST=200). Promote the challenger only if its AUC exceeds the champion's by PROMOTION_AUC_THRESHOLD (0.005) **and** the bootstrap interval for the gain stays above zero.
+**Reason:** Prevents model churn from noisy AUC comparisons. Both conditions are required: the margin makes the gain big enough to be worth a model swap, and the interval excluding zero makes it unlikely to be sampling noise. Until 2026-12-01 only the margin was checked while the interval was computed and displayed but not enforced, which allowed one promotion (Freddie Mac 2017) on a gain whose interval included zero.
 
 ### Retraining uses fixed hyperparameters
 **Decision:** Retrained GBMs reuse the best hyperparameters from the baseline grid search rather than re-tuning. Only the data changes.
 **Reason:** With a 3-year rolling window (often 100K–200K rows), there are only 2 expanding-window CV folds — too few for meaningful hyperparameter search. Reusing baseline params avoids overfitting on a thin CV and keeps runtime manageable (7 minutes total vs estimated 30+ with per-retrain tuning).
 
-### Label delay constrains first retrain
-**Decision:** First retrain possible at FY2000. With SBA's 5-year outcome window, at replay year Y the most recent known labels are from FY ≤ Y−6. Retraining requires ROLLING_WINDOW_YEARS + 1 = 4 known years (3 for training, 1 for comparison). At Y=2000, known years are FY1991–1994 — exactly 4.
-**Reason:** No-look-ahead rule. At FY1996–1999, too few known label years exist for a meaningful retrain with a held-out comparison year.
+### Label delay and a fair comparison year constrain the first retrain
+**Decision:** First retrain attempt is at FY2002, not FY2000.
 
-### Scheduled vs drift-triggered identical for SBA
-**Decision:** Both strategies produce identical results: 13 promotions out of 19 attempts, mean monitoring AUC 0.8246, final evaluation AUC 0.9251. This is because all 23 monitoring periods have red drift alerts — drift-triggered retrains at every opportunity, same as scheduled.
+With SBA's 5-year outcome window, at replay year Y the most recent known labels are
+from FY ≤ Y−6, and a retrain needs ROLLING_WINDOW_YEARS + 1 = 4 known years (3 to
+train on, 1 to compare on). That is satisfied from FY2000. But the comparison year
+must also be one the champion has never trained on. At FY2000 the only known years
+are FY1991–1994 and at FY2001 they are FY1991–1995, all inside the baseline's own
+FY1991–1995 training window. Both attempts are therefore skipped.
+
+**Reason:** Revised 2026-12-01 after the client spotted it. Scoring the champion on
+a year it was trained on flatters it, and the challenger is rejected unfairly. The
+original run shows exactly that: at FY2000 the champion scored 0.9794 on FY1994 and
+at FY2001 it scored 0.9715 on FY1995, against challenger AUCs of 0.9600 and 0.9603,
+so both challengers were rejected. Neither rejection was informative. The selection
+now lives in `select_comparison_window` in `drift/retrain.py` and is covered by
+`tests/test_retrain.py`.
+
+Freddie Mac has the same problem at 2005 and 2006, for the same reason, and those
+two attempts are skipped too.
+
+### Scheduled vs drift-triggered on SBA
+**Decision:** The two policies now separate. Under the Score PSI alert rule the
+drift trigger fires on 13 of 23 monitoring years instead of all 23, and it reaches
+the same final model as the yearly schedule with fewer retraining runs.
+
+| Strategy | Attempts | Promotions | Mean monitoring AUC | Final eval AUC |
+|---|---|---|---|---|
+| Never retrain | 0 | 0 | 0.7513 | 0.7441 |
+| Scheduled | 17 | 13 | 0.8246 | **0.9251** |
+| Triggered by drift | 13 | 9 | 0.8215 | **0.9251** |
+
 **Key findings:**
-- **Never retrain:** Mean monitoring AUC 0.7513, final AUC 0.7441. The FY1991–1995 model degrades from 0.9440 (FY1996) to 0.60 (FY2010) but partially recovers to 0.76 by FY2018 as population stability returns.
-- **With retraining:** Mean monitoring AUC improves by +7.3pp. Early years (FY1996–2001) remain on the baseline due to label delay. From FY2002 onward, the rolling window catches up and AUC recovers to 0.90+. Final evaluation years (FY2019–2021) achieve 0.92 AUC on average.
-- **Crisis resilience:** Even with retraining, FY2006–2010 AUCs are 0.63–0.80. The rolling window trains on pre-crisis data (FY1997–1999) during the crisis, limiting recovery. The model catches up after FY2011 when crisis-era data enters the training window.
-- **6 rejections:** Champions were kept at FY2000, FY2001, FY2007, FY2008, FY2015, FY2017 — cases where the challenger didn't beat the champion by the promotion threshold.
+- **Same destination, fewer retrains.** Both policies finish on the same champion,
+  `gbm_FY2009-2011`, and score an identical 0.9251 on the untouched FY2019–2021
+  evaluation years. The trigger gets there with 9 promotions instead of 13, so four
+  full retrain-and-validate cycles are avoided at no cost to the final result.
+- **The price is paid during monitoring, and it is small.** Mean monitoring AUC is
+  0.8215 for the trigger against 0.8246 for the schedule, a gap of 0.0031. The
+  trigger leaves the baseline in place through the green years FY1996–FY2005, when
+  the schedule has already begun retraining.
+- **Never retraining costs about a fifth of the model's sorting power.** The
+  FY1991–1995 model falls from 0.9440 (FY1996) to a low of 0.5987 and ends the
+  monitoring window at 0.7441 on the evaluation years, against 0.9251 retrained.
+- **Four challengers were rejected,** at FY2007, FY2008, FY2015 and FY2017 — the
+  same four under both policies. FY2007 and FY2008 train on pre-crisis data and
+  cannot beat a champion scored on a crisis year.
+- **Crisis lag.** Even with retraining, FY2006–FY2010 AUCs sit at 0.63–0.80: the
+  3-year rolling window is still training on pre-crisis loans while the crisis is
+  happening. Recovery comes after FY2011, once crisis-era data enters the window.
 
-**Reason:** Honest results. With pervasive drift (structural data change when interest rates began to be recorded in FY2009), the drift trigger fires every year. The practical insight: for datasets with persistent structural drift, scheduled retraining is sufficient — the drift trigger adds no value over a fixed schedule. Drift-triggered retraining would add value in datasets where drift is episodic.
+**Reason:** This is the project's main practical result, and the alert rule change
+moved it onto the primary dataset. Alert-driven retraining is never worse than a
+fixed schedule on the final evaluation, and it is cheaper whenever drift is
+episodic rather than constant. Previously every SBA period was red, the trigger
+fired every year, and the two policies were indistinguishable.
 
 ### Freddie Mac retraining results
 **Decision:** Same three strategies, same champion/challenger rules, run across 2004–2020 with final evaluation on 2021–2023.
@@ -198,17 +263,18 @@ Every design choice and the reason behind it.
 | Strategy | Attempts | Promotions | Mean monitoring AUC | Final eval AUC |
 |---|---|---|---|---|
 | Never retrain | 0 | 0 | 0.7866 | 0.7532 |
-| Scheduled | 16 | 9 | 0.7970 | 0.7836 |
-| Drift-triggered | 13 | 9 | 0.7970 | 0.7836 |
+| Scheduled | 14 | 6 | 0.7988 | 0.7697 |
+| Drift-triggered | 0 | 0 | 0.7866 | 0.7532 |
 
 **Key findings:**
-- **The strategies separate here, unlike SBA.** Drift-triggered reaches identical accuracy to the yearly schedule using 13 retraining attempts instead of 16, because 4 of the 17 periods are green or amber and the trigger skips them. Three fewer retrain and validation cycles at no cost to performance.
-- **Smaller gain than SBA.** Retraining is worth about 3pp of final-evaluation AUC here (0.7532 to 0.7836), against 18pp on SBA, because mortgage drift in this window is gentler and the 24-month outcome window keeps the rolling training data much fresher.
-- **Per-year final evaluation:** never 0.7555 / 0.7310 / 0.7729; retrained 0.7771 / 0.7808 / 0.7928 for 2021 / 2022 / 2023.
-- **7 rejections** out of 16 scheduled attempts, same 0.005 promotion threshold.
+- **The drift trigger never fires.** With no red period, drift-triggered makes zero attempts and its row is identical to never retraining, because it *is* never retraining. This is the cost of the score-only alert rule, and it was known and accepted before the rule was changed.
+- **The fixed schedule still pays.** Ignoring the alert entirely, scheduled retraining promoted 6 of 14 challengers and finished 0.0165 AUC ahead of never retraining on the untouched 2021–2023 years (0.7697 against 0.7532).
+- **Per-year final evaluation:** never and drift-triggered 0.7555 / 0.7310 / 0.7729; scheduled 0.7907 / 0.7493 / 0.7692 for 2021 / 2022 / 2023. The gain is not uniform: scheduled wins 2021 clearly, loses 2022 and 2023 slightly, and comes out ahead on the mean.
+- **8 rejections** out of 14 scheduled attempts. Every promotion lands in 2008–2013; from 2014 onward no challenger clears both bars, so the champion settles on `gbm_FY2007-2009`.
+- **2005 and 2006 are no longer attempted** at all, because the only years with settled labels then are inside the baseline's 1999–2003 training window and no fair comparison year exists.
 
-**Reason:** This is the result that makes the project's recommendation defensible. On SBA alone the only honest conclusion was "a fixed schedule is as good as a trigger". With Freddie Mac the generalisation becomes: alert-driven retraining is never worse than a fixed schedule, and is cheaper whenever drift is episodic rather than constant.
+**Reason:** Honest result, and the more useful half of the comparison. On SBA the trigger matches a fixed schedule at lower cost; here it misses the drift completely. The defensible recommendation is therefore conditional rather than general: a score-based trigger is cheaper and equally accurate **when drift reaches the model's output**, and a feature-level view is needed to know whether that is the case.
 
 ### Final evaluation scored once
-**Decision:** FY2019–2021 (SBA) and 2021–2023 (Freddie Mac) scored exactly once with each strategy's final champion model (gbm_FY2009-2011 for the retrained SBA strategies, the original baseline for "never"). Results never used to choose anything.
+**Decision:** FY2019–2021 (SBA) and 2021–2023 (Freddie Mac) scored exactly once with each strategy's final champion model — `gbm_FY2009-2011` for both retrained SBA strategies, `gbm_FY2007-2009` for Freddie Mac scheduled, and the original baseline for "never" on both datasets and for Freddie Mac drift-triggered, which never retrained. Results never used to choose anything.
 **Reason:** Per spec: "Final evaluation years scored once, never used to choose anything."

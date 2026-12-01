@@ -171,26 +171,33 @@ class TestPeriodDriftResult:
         assert r.score_alert == "red"
         assert r.overall_alert == "red"
 
-    def test_feature_count_amber(self):
+    def test_feature_count_amber_does_not_drive_overall(self):
         drifts = [
             FeatureDrift(f"f{i}", 0.15, 0.1, None, None, False) for i in range(3)
         ]
         r = self._make(feature_drifts=drifts)
         assert r.feature_alert == "amber"
-        assert r.overall_alert == "amber"
+        assert r.overall_alert == "green"
 
-    def test_feature_count_red(self):
+    def test_feature_count_red_does_not_drive_overall(self):
         drifts = [
             FeatureDrift(f"f{i}", 0.30, 0.2, None, None, False) for i in range(3)
         ]
         r = self._make(feature_drifts=drifts)
         assert r.feature_alert == "red"
-        assert r.overall_alert == "red"
+        assert r.overall_alert == "green"
 
-    def test_auc_drop_amber(self):
+    def test_auc_drop_does_not_drive_overall(self):
         r = self._make(auc_drop=0.05)
         assert r.auc_alert == "amber"
-        assert r.overall_alert == "amber"
+        assert r.overall_alert == "green"
+
+    def test_score_psi_alone_sets_overall(self):
+        drifts = [
+            FeatureDrift(f"f{i}", 0.30, 0.2, None, None, False) for i in range(3)
+        ]
+        r = self._make(score_psi=0.30, feature_drifts=drifts, auc_drop=0.05)
+        assert r.overall_alert == r.score_alert == "red"
 
     def test_summary_dict_keys(self):
         d = self._make().summary_dict()

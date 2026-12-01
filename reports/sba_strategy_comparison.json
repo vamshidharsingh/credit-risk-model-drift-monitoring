@@ -380,7 +380,7 @@
     {
       "name": "scheduled",
       "n_retrains": 13,
-      "n_attempts": 19,
+      "n_attempts": 17,
       "mean_monitoring_auc": 0.8246,
       "final_mean_auc": 0.9251,
       "periods": [
@@ -676,36 +676,6 @@
         }
       ],
       "retrain_events": [
-        {
-          "period": 2000,
-          "training_years": [
-            1991,
-            1992,
-            1993
-          ],
-          "comparison_year": 1994,
-          "champion_auc": 0.9794,
-          "challenger_auc": 0.96,
-          "auc_diff": -0.0194,
-          "ci_lo": -0.0224,
-          "ci_hi": -0.0164,
-          "promoted": false
-        },
-        {
-          "period": 2001,
-          "training_years": [
-            1992,
-            1993,
-            1994
-          ],
-          "comparison_year": 1995,
-          "champion_auc": 0.9715,
-          "challenger_auc": 0.9603,
-          "auc_diff": -0.0112,
-          "ci_lo": -0.0124,
-          "ci_hi": -0.0099,
-          "promoted": false
-        },
         {
           "period": 2002,
           "training_years": [
@@ -1003,9 +973,9 @@
     },
     {
       "name": "drift_triggered",
-      "n_retrains": 13,
-      "n_attempts": 19,
-      "mean_monitoring_auc": 0.8246,
+      "n_retrains": 9,
+      "n_attempts": 13,
+      "mean_monitoring_auc": 0.8215,
       "final_mean_auc": 0.9251,
       "periods": [
         {
@@ -1110,9 +1080,11 @@
           "period": 2003,
           "n_samples": 59119,
           "default_rate_pct": 7.62,
-          "auc": 0.9,
-          "champion": "gbm_FY1993-1995",
+          "auc": 0.9012,
+          "champion": "gradient_boosting",
           "training_years": [
+            1991,
+            1992,
             1993,
             1994,
             1995
@@ -1122,36 +1094,42 @@
           "period": 2004,
           "n_samples": 71283,
           "default_rate_pct": 9.26,
-          "auc": 0.9043,
-          "champion": "gbm_FY1994-1996",
+          "auc": 0.8748,
+          "champion": "gradient_boosting",
           "training_years": [
+            1991,
+            1992,
+            1993,
             1994,
-            1995,
-            1996
+            1995
           ]
         },
         {
           "period": 2005,
           "n_samples": 84436,
           "default_rate_pct": 13.19,
-          "auc": 0.8537,
-          "champion": "gbm_FY1995-1997",
+          "auc": 0.8241,
+          "champion": "gradient_boosting",
           "training_years": [
-            1995,
-            1996,
-            1997
+            1991,
+            1992,
+            1993,
+            1994,
+            1995
           ]
         },
         {
           "period": 2006,
           "n_samples": 86570,
           "default_rate_pct": 22.28,
-          "auc": 0.7949,
-          "champion": "gbm_FY1996-1998",
+          "auc": 0.7828,
+          "champion": "gradient_boosting",
           "training_years": [
-            1996,
-            1997,
-            1998
+            1991,
+            1992,
+            1993,
+            1994,
+            1995
           ]
         },
         {
@@ -1301,96 +1279,6 @@
       ],
       "retrain_events": [
         {
-          "period": 2000,
-          "training_years": [
-            1991,
-            1992,
-            1993
-          ],
-          "comparison_year": 1994,
-          "champion_auc": 0.9794,
-          "challenger_auc": 0.96,
-          "auc_diff": -0.0194,
-          "ci_lo": -0.0224,
-          "ci_hi": -0.0164,
-          "promoted": false
-        },
-        {
-          "period": 2001,
-          "training_years": [
-            1992,
-            1993,
-            1994
-          ],
-          "comparison_year": 1995,
-          "champion_auc": 0.9715,
-          "challenger_auc": 0.9603,
-          "auc_diff": -0.0112,
-          "ci_lo": -0.0124,
-          "ci_hi": -0.0099,
-          "promoted": false
-        },
-        {
-          "period": 2002,
-          "training_years": [
-            1993,
-            1994,
-            1995
-          ],
-          "comparison_year": 1996,
-          "champion_auc": 0.944,
-          "challenger_auc": 0.9522,
-          "auc_diff": 0.0081,
-          "ci_lo": 0.0059,
-          "ci_hi": 0.0103,
-          "promoted": true
-        },
-        {
-          "period": 2003,
-          "training_years": [
-            1994,
-            1995,
-            1996
-          ],
-          "comparison_year": 1997,
-          "champion_auc": 0.912,
-          "challenger_auc": 0.962,
-          "auc_diff": 0.0501,
-          "ci_lo": 0.0458,
-          "ci_hi": 0.055,
-          "promoted": true
-        },
-        {
-          "period": 2004,
-          "training_years": [
-            1995,
-            1996,
-            1997
-          ],
-          "comparison_year": 1998,
-          "champion_auc": 0.9362,
-          "challenger_auc": 0.9601,
-          "auc_diff": 0.024,
-          "ci_lo": 0.0222,
-          "ci_hi": 0.026,
-          "promoted": true
-        },
-        {
-          "period": 2005,
-          "training_years": [
-            1996,
-            1997,
-            1998
-          ],
-          "comparison_year": 1999,
-          "champion_auc": 0.9476,
-          "challenger_auc": 0.9683,
-          "auc_diff": 0.0205,
-          "ci_lo": 0.0187,
-          "ci_hi": 0.0223,
-          "promoted": true
-        },
-        {
           "period": 2006,
           "training_years": [
             1997,
@@ -1398,11 +1286,11 @@
             1999
           ],
           "comparison_year": 2000,
-          "champion_auc": 0.959,
+          "champion_auc": 0.6125,
           "challenger_auc": 0.9716,
-          "auc_diff": 0.0125,
-          "ci_lo": 0.0105,
-          "ci_hi": 0.0146,
+          "auc_diff": 0.3586,
+          "ci_lo": 0.3436,
+          "ci_hi": 0.3727,
           "promoted": true
         },
         {
@@ -1637,13 +1525,13 @@
       "mean_monitoring_auc": 0.8246,
       "final_mean_auc": 0.9251,
       "n_retrains": 13,
-      "n_attempts": 19
+      "n_attempts": 17
     },
     "drift_triggered": {
-      "mean_monitoring_auc": 0.8246,
+      "mean_monitoring_auc": 0.8215,
       "final_mean_auc": 0.9251,
-      "n_retrains": 13,
-      "n_attempts": 19
+      "n_retrains": 9,
+      "n_attempts": 13
     }
   }
 }

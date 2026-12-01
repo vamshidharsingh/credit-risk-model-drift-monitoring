@@ -73,7 +73,7 @@
       "n_features_red": 1,
       "feature_alert": "amber",
       "auc_alert": "amber",
-      "overall_alert": "amber",
+      "overall_alert": "green",
       "auc": 0.7852,
       "auc_drop": 0.0235,
       "top_drifting": [
@@ -134,7 +134,7 @@
       "n_features_red": 2,
       "feature_alert": "amber",
       "auc_alert": "amber",
-      "overall_alert": "amber",
+      "overall_alert": "green",
       "auc": 0.7802,
       "auc_drop": 0.0285,
       "top_drifting": [
@@ -195,7 +195,7 @@
       "n_features_red": 2,
       "feature_alert": "amber",
       "auc_alert": "amber",
-      "overall_alert": "amber",
+      "overall_alert": "green",
       "auc": 0.7859,
       "auc_drop": 0.0228,
       "top_drifting": [
@@ -256,7 +256,7 @@
       "n_features_red": 3,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7996,
       "auc_drop": 0.0091,
       "top_drifting": [
@@ -317,7 +317,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8051,
       "auc_drop": 0.0035,
       "top_drifting": [
@@ -378,7 +378,7 @@
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8243,
       "auc_drop": -0.0156,
       "top_drifting": [
@@ -439,7 +439,7 @@
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8456,
       "auc_drop": -0.0369,
       "top_drifting": [
@@ -500,7 +500,7 @@
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8381,
       "auc_drop": -0.0295,
       "top_drifting": [
@@ -561,7 +561,7 @@
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8301,
       "auc_drop": -0.0214,
       "top_drifting": [
@@ -622,7 +622,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7877,
       "auc_drop": 0.0209,
       "top_drifting": [
@@ -683,7 +683,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8024,
       "auc_drop": 0.0062,
       "top_drifting": [
@@ -744,7 +744,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7866,
       "auc_drop": 0.022,
       "top_drifting": [
@@ -805,7 +805,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7874,
       "auc_drop": 0.0213,
       "top_drifting": [
@@ -866,7 +866,7 @@
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7235,
       "auc_drop": 0.0852,
       "top_drifting": [
@@ -927,7 +927,7 @@
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.6795,
       "auc_drop": 0.1292,
       "top_drifting": [
@@ -988,7 +988,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7029,
       "auc_drop": 0.1057,
       "top_drifting": [
@@ -1041,8 +1041,8 @@
     }
   ],
   "alert_summary": {
-    "green": 1,
-    "amber": 3,
-    "red": 13
+    "green": 17,
+    "amber": 0,
+    "red": 0
   }
 }

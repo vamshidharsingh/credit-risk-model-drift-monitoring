@@ -3,15 +3,15 @@
 Measures how much a loan default model loses as the world changes around it, and what each retraining policy is worth in return. Built for credit risk and model governance teams.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-59%20passing-16a34a)
+![Tests](https://img.shields.io/badge/tests-69%20passing-16a34a)
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Datasets](https://img.shields.io/badge/datasets-3-2563eb)
 
 **Live demo:** to be added once the app is deployed.
 
-![Credit Risk Drift Monitoring dashboard showing the SBA 7(a) overview with alert cards and a timeline of 23 red drift alerts](docs/images/dashboard_overview.png)
+![Credit Risk Drift Monitoring dashboard showing the SBA 7(a) overview with alert cards and a timeline of green, amber and red drift alerts across 23 years](docs/images/dashboard_overview.png)
 
-*The Overview screen. Every one of the 23 monitoring years raised a red drift alert, and the model's scoring quality fell from 0.944 to 0.760.*
+*The Overview screen. The model held steady for nine years, then drifted red from FY2006 and never recovered, with its scoring quality falling from 0.944 to 0.760.*
 
 ## Contents
 
@@ -31,7 +31,7 @@ A model trained once on 1991 to 1995 loans and never updated was still scoring l
 |---|---|---|---|---|
 | Never retrain | Keep the original model forever | 0 | 0.7513 | 0.7441 |
 | Scheduled | Retrain every year | 13 | 0.8246 | **0.9251** |
-| Triggered by drift | Retrain only when an alert turns red | 13 | 0.8246 | **0.9251** |
+| Triggered by drift | Retrain only when an alert turns red | 9 | 0.8215 | **0.9251** |
 
 *Quality is AUC: the chance the model gives a loan that defaulted a higher risk score than one that did not. 0.50 is a coin toss, 1.00 is perfect.*
 
@@ -40,12 +40,15 @@ A model trained once on 1991 to 1995 loans and never updated was still scoring l
 - **Leaving the model alone cost about a fifth of its sorting power.** On three recent years the model had never seen, the stale model scored 0.7441 while the retrained one scored 0.9251.
 - **The damage was worst in the years around the crash.** Defaults peaked at 27.5% on FY2007 loans, and the original model bottomed out two years later at 0.5987 on FY2010, much closer to guesswork than to its original 0.944.
 - **Monitoring caught it early and kept catching it.** Score drift crossed the 0.25 red line in FY2006 and peaked at 1.10 in FY2012, more than four times the action threshold.
-- **Retraining was not free money.** Of 19 attempts only 13 produced a model good enough to promote. The other 6 were rejected for failing to beat the model already in production.
-- **On mortgages, waiting for an alert beat a fixed calendar.** Triggering on red alerts reached exactly the same accuracy as retraining every year, using 13 retraining runs instead of 16.
+- **Retraining was not free money.** Of 17 attempts only 13 produced a model good enough to promote. The other 4 were rejected for failing to beat the model already in production.
+- **Waiting for an alert matched a fixed calendar, for less.** Triggering on red alerts reached exactly the same final accuracy as retraining every year, using 9 retraining runs instead of 13. Four full retrain and validation cycles saved, with no loss at the end.
+- **On mortgages the same trigger saw nothing.** Freddie Mac's score drift never left the green band in 17 years, so the trigger never fired, while a fixed yearly schedule still gained 0.0165 AUC. Score based alerts work when drift reaches the model's output, and miss it when it stays in the inputs.
 
 **What a risk team should do with this**
 
-Run drift monitoring continuously, but let the alerts decide when to retrain rather than retraining on a calendar. On the mortgage book that choice saved three full retraining cycles at no cost to accuracy. On the small business book drift was constant, every period went red, and the two policies collapsed into the same answer. That is the honest finding: alert driven retraining is never worse, and is cheaper whenever drift is not constant.
+Run drift monitoring continuously, and let the alerts decide when to retrain rather than retraining on a calendar — but watch the inputs as well as the score. On the small business book that choice saved four full retraining cycles and finished at exactly the same accuracy. On the mortgage book the score never moved at all, so an alert driven policy would have skipped every retrain and left 0.0165 AUC on the table.
+
+The honest finding is a conditional one: alert driven retraining is cheaper than a fixed schedule and just as accurate **when drift reaches the model's output**, and a team relying on it needs the feature level view beside it to know whether that condition holds.
 
 ## Dashboard tour
 
@@ -57,15 +60,15 @@ Run drift monitoring continuously, but let the alerts decide when to retrain rat
 
 ### Model performance
 
-![Model Performance screen comparing AUC over time for all three retraining policies](docs/images/dashboard_model_performance.png)
+![Model Performance screen comparing AUC over time for all three retraining policies, with the never retrained line falling away after 2006](docs/images/dashboard_model_performance.png)
 
-*Compares the three policies year by year, and lists every retraining attempt with the decision that was made.*
+*Compares the three policies year by year. Below this chart the same screen lists every retraining attempt and the decision made on it.*
 
 ### Freddie Mac mortgages
 
-![Freddie Mac screen showing 17 monitoring periods with one green, three amber and thirteen red alerts](docs/images/dashboard_freddie_mac.png)
+![Freddie Mac screen showing an alert count of 17 green, 0 amber, 0 red, a note explaining why, an all green alert timeline and a default rate chart peaking in 2007](docs/images/dashboard_freddie_mac.png)
 
-*The same pipeline on a second real dataset. Here the alerts are more selective, which is what makes the comparison between policies meaningful.*
+*The same pipeline on a second real dataset, and the counter example. Mortgage scores stayed inside the green band for all 17 years while defaults swung from 0.65% to 6.19%, so a score based alert would never have fired here.*
 
 ## Key charts
 
@@ -73,13 +76,13 @@ Run drift monitoring continuously, but let the alerts decide when to retrain rat
 
 ![Line chart of AUC from 1996 to 2018 for three policies. The never retrained model falls to 0.60 by 2010 and recovers only to 0.76, while the retrained models climb back above 0.94](docs/images/chart_model_auc_by_strategy.png)
 
-Both retrained policies sit on top of each other because every period triggered a retrain, so the green line hides the blue one. The grey line is the cost of doing nothing: after the crash it never recovers, ending 0.18 below the retrained models.
+The two retraining policies track each other closely and finish in the same place, but they are not the same line: the drift triggered policy stays on the original model through the calm years to FY2005, then catches up once the alerts turn red. The grey line is the cost of doing nothing. After the crash it never recovers, ending 0.18 below the retrained models.
 
 ### Drift was flagged before the losses arrived
 
 ![Line chart of Population Stability Index from 1996 to 2018 against green, amber and red bands. The index stays near zero until 2004, then climbs past the red threshold and peaks at 1.10 in 2012](docs/images/chart_score_psi_over_time.png)
 
-The score distribution sat flat in the green band for eight years, then climbed hard from FY2005. It crossed the red line in FY2006, the year before the housing crisis, and stayed there for the rest of the run. A team watching this chart had a dated, unambiguous signal while there was still time to act.
+The score distribution sat flat in the green band for nine years, then climbed hard from FY2005. It crossed the red line in FY2006, the year before the housing crisis, and stayed there for the rest of the run. A team watching this chart had a dated, unambiguous signal while there was still time to act.
 
 ### What actually drifted
 
@@ -113,8 +116,8 @@ flowchart LR
 
 - **Labels respect the outcome window.** An SBA loan needs five years before anyone knows whether it was charged off, so a model retrained in FY2005 may only use loans approved up to FY2000. Nothing is trained on information that did not exist yet.
 - **The split is fixed before anything runs.** The first five usable years train the baseline, the last three are held back and scored exactly once, and everything in between is monitoring.
-- **Drift is measured three ways.** Population Stability Index on the score and on every feature, Kolmogorov Smirnov for numeric features, and chi-square for categorical ones. A period turns red if the score PSI passes 0.25, three or more features turn red, or AUC drops more than 0.02.
-- **A new model has to earn its place.** Each challenger is trained on a rolling three year window and only replaces the champion if it beats it by at least 0.005 AUC on a held out year, confirmed with a 200 round bootstrap.
+- **Drift is measured three ways.** Population Stability Index on the score and on every feature, Kolmogorov Smirnov for numeric features, and chi-square for categorical ones. One of them sets the period's alert: a period turns red when the score PSI passes 0.25. Feature drift and any fall in AUC are reported next to it so a reviewer can see why, but they do not change the colour.
+- **A new model has to earn its place.** Each challenger is trained on a rolling three year window and only replaces the champion if it beats it by at least 0.005 AUC and the 200 round bootstrap interval for that gain stays above zero. The year they are compared on is always one the champion was never trained on, otherwise the champion is scored on data it has already seen and the challenger is rejected unfairly.
 - **Results are written to JSON, and the dashboard only reads them.** The app never retrains, so what you see is exactly what the pipeline produced.
 
 <details>
@@ -131,15 +134,15 @@ flowchart LR
 | Reference window | First 5 usable years |
 | Final evaluation | Last 3 usable years, scored once |
 | Rolling retrain window | 3 years |
-| Promotion threshold | 0.005 AUC, with a 200 round bootstrap confidence interval |
+| Promotion threshold | 0.005 AUC **and** a 200 round bootstrap interval above zero |
 | PSI bins | 10, quantile based for numeric features and equal width for scores |
-| Alert thresholds | Green below 0.10, amber 0.10 to 0.25, red above 0.25 |
+| Alert rule | Score PSI only: green below 0.10, amber 0.10 to 0.25, red above 0.25 |
 | Rare category grouping | Categories below 0.5% of the training window are folded into Other |
 | Cost assumption | A missed default is treated as 5 times more costly than a false alarm |
 
-**Why scheduled and triggered retraining tie on SBA.** All 23 monitoring periods are red, so the drift triggered policy fires every year and becomes identical to the yearly schedule. This is a real property of the data, not a bug. The 2007 to 2009 crisis reshaped default patterns and interest rate reporting changed structurally in FY2009, so there is no quiet period for the alert to skip. On Freddie Mac, where 4 of 17 periods are green or amber, the two policies separate: the same result from 13 retraining runs instead of 16.
+**Where the two retraining policies separate.** On SBA the score stays green for FY1996 to FY2004 and amber in FY2005, so the drift triggered policy leaves the baseline alone for ten years and then retrains through the red run from FY2006. It reaches the same final champion and the same 0.9251 as the yearly schedule, from 9 promotions instead of 13. During monitoring it averages 0.8215 against the schedule's 0.8246, a gap of 0.0031 — the price of waiting.
 
-**Freddie Mac alerts are driven by features, not scores.** The score PSI never leaves green on Freddie Mac, peaking at 0.058. Every red period there comes from feature level drift. Origination channel and original interest rate are among the top three drifting features in all 13 red periods, and original unpaid balance in 8 of them. Monitoring the model output alone would have missed all of it.
+**Freddie Mac is the counter example, and the honest limitation.** Its score PSI never leaves green, running from 0.005 to a peak of 0.0575 in 2016, so the drift trigger never fires and its results are identical to never retraining. The drift is real: origination channel and original interest rate are among the top three drifting features in most years, default rates swing from 0.65% to 6.19%, and AUC slides from 0.8087 in 2004 to 0.6795 in 2019. The model's ranking of borrowers absorbs all of it, so its output distribution barely moves. A yearly schedule, ignoring the alert, finished 0.0165 AUC ahead. Monitoring the model's output alone would have missed this entirely.
 
 </details>
 
@@ -182,7 +185,11 @@ streamlit run streamlit_app.py
 pytest tests/ -v
 ```
 
-To regenerate the results from scratch you need the raw data in `data/`, then:
+To regenerate the results from scratch you need the raw data in `data/`, then run each pipeline. Each one writes its own JSON into `reports/`.
+
+```bash
+python -c "from drift.sba.benchmark import run_sba_benchmark; run_sba_benchmark()"
+```
 
 ```bash
 python -c "from drift.freddie.benchmark import run_freddie_benchmark; run_freddie_benchmark()"
@@ -207,7 +214,7 @@ credit-risk-model-drift-monitoring/
 │   ├── splits.py          Fixed time ordered reference, monitoring and evaluation split
 │   ├── metrics.py         AUC, calibration and cost sensitive thresholds
 │   ├── charts.py          Shared Plotly styling
-│   ├── sba/               SBA 7(a) loader and label derivation
+│   ├── sba/               SBA 7(a) loader, labels and full pipeline
 │   ├── freddie/           Freddie Mac loader, labels and full pipeline
 │   └── uci/               UCI loader and the synthetic drift benchmark
 ├── streamlit_app.py       The dashboard
@@ -215,13 +222,13 @@ credit-risk-model-drift-monitoring/
 ├── docs/
 │   ├── decisions.md       Every design decision and the reasoning behind it
 │   └── images/            Screenshots used in this README
-├── tests/                 59 tests covering drift maths, labels and splits
+├── tests/                 69 tests covering drift maths, labels, splits and retraining
 └── WALKTHROUGH.md         The same story in plain English, for non specialists
 ```
 
 ## Limitations and next steps
 
-- **Two real datasets both show near constant drift**, so the comparison between scheduled and alert driven retraining only separates on Freddie Mac. A book with quieter stretches would test the alert logic harder.
+- **The alert watches the model's output, and that is not always where drift shows.** On Freddie Mac the score PSI never leaves the green band across 17 years while AUC falls from 0.809 to 0.680, so an alert driven policy never retrains there and gives up the gain a fixed schedule captures. Adding a feature level trigger back alongside the score, reported separately rather than merged into one colour, is the obvious next step.
 - **The largest SBA drift signal is a reporting change, not borrower behaviour.** The interest rate fields shift in FY2009 and then sit flat, which is how a change in record keeping looks. The pipeline scores it the same as a real population shift, so separating the two still needs a human reading the feature level alerts.
 - **Freddie Mac uses the public sample files, not the full dataset.** The sample is a 1 in 20 draw, so small year to year movements carry more noise than they would on the full book.
 - **Retraining only ever uses a rolling three year window.** Longer windows, sample weighting and online updating would all be worth comparing, and the framework is set up to take them.

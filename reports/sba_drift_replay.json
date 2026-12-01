@@ -12,7 +12,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.944,
       "auc_drop": 0.0,
       "top_drifting": [
@@ -73,7 +73,7 @@
       "n_features_red": 3,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8686,
       "auc_drop": 0.0754,
       "top_drifting": [
@@ -134,7 +134,7 @@
       "n_features_red": 3,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7237,
       "auc_drop": 0.2203,
       "top_drifting": [
@@ -195,7 +195,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.6307,
       "auc_drop": 0.3133,
       "top_drifting": [
@@ -256,7 +256,7 @@
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.6125,
       "auc_drop": 0.3315,
       "top_drifting": [
@@ -317,7 +317,7 @@
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7694,
       "auc_drop": 0.1746,
       "top_drifting": [
@@ -378,7 +378,7 @@
       "n_features_red": 7,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8944,
       "auc_drop": 0.0496,
       "top_drifting": [
@@ -439,7 +439,7 @@
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.9012,
       "auc_drop": 0.0428,
       "top_drifting": [
@@ -500,7 +500,7 @@
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.8748,
       "auc_drop": 0.0693,
       "top_drifting": [
@@ -561,7 +561,7 @@
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "amber",
       "auc": 0.8241,
       "auc_drop": 0.12,
       "top_drifting": [
@@ -1407,8 +1407,8 @@
     }
   ],
   "alert_summary": {
-    "green": 0,
-    "amber": 0,
-    "red": 23
+    "green": 9,
+    "amber": 1,
+    "red": 13
   }
 }

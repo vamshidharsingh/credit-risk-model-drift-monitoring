@@ -16,7 +16,7 @@
       "n_features_red": 17,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "green",
       "auc": 0.7612,
       "auc_drop": 0.0578,
       "top_drifting": [
@@ -79,7 +79,7 @@
       "n_features_red": 19,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "amber",
       "auc": 0.7038,
       "auc_drop": 0.1152,
       "top_drifting": [
@@ -1213,7 +1213,7 @@
       "n_features_red": 19,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "red",
+      "overall_alert": "amber",
       "auc": 0.7063,
       "auc_drop": 0.1126,
       "top_drifting": [

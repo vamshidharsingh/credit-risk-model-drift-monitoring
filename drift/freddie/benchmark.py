@@ -18,8 +18,7 @@ import time
 
 import pandas as pd
 
-from drift.config import REPORTS_DIR, SEED
-from drift.drift import PeriodDriftResult
+from drift.config import SEED
 from drift.features import prepare_freddie_features
 from drift.freddie.labels import (
     derive_freddie_labels,
@@ -28,14 +27,13 @@ from drift.freddie.labels import (
 )
 from drift.freddie.loader import (
     available_years,
-    load_all_originations,
     load_origination_year,
     load_performance_year,
 )
 from drift.pipeline import train_baseline
 from drift.replay import replay_monitoring, save_replay_results
 from drift.retrain import run_strategy, save_strategy_results
-from drift.splits import DatasetSplit, compute_split
+from drift.splits import compute_split
 
 
 def _load_and_label_all(force: bool = False) -> pd.DataFrame:
@@ -173,7 +171,7 @@ def run_freddie_benchmark(
     print(f"  Saved to {replay_path}")
 
     # Step 6: Retraining strategies
-    print(f"\n[6/6] Running retraining strategies...")
+    print("\n[6/6] Running retraining strategies...")
     t0 = time.time()
     strategies = []
     for strat_name in ["never", "scheduled", "drift_triggered"]:

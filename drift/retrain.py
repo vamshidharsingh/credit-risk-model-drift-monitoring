@@ -197,6 +197,43 @@ def retrain_gbm(
     )
 
 
+# ── Choosing the comparison year ───────────────────────────────────────────
+
+
+def select_comparison_window(
+    known_years: list[int],
+    champion_years: list[int],
+    window: int = ROLLING_WINDOW_YEARS,
+) -> tuple[int, list[int]] | None:
+    """Pick the year to judge champion against challenger, and the training years.
+
+    The comparison year must be one the champion has never trained on. Scoring
+    a model on a year inside its own training window flatters it, because it
+    has already seen those outcomes, and the challenger then looks worse than
+    it is. The challenger trains on the `window` most recent known years before
+    the comparison year, so it has never seen that year either.
+
+    Returns None when no fair comparison is possible yet, which happens early
+    in the replay while every year with known labels is still part of the
+    baseline model's training data.
+    """
+    sorted_known = sorted(set(known_years))
+    if len(sorted_known) < window + 1:
+        return None
+
+    seen = set(champion_years)
+    unseen_known = [y for y in sorted_known if y not in seen]
+    if not unseen_known:
+        return None
+
+    comparison_year = unseen_known[-1]
+    earlier_known = [y for y in sorted_known if y < comparison_year]
+    if len(earlier_known) < window:
+        return None
+
+    return comparison_year, earlier_known[-window:]
+
+
 # ── Attempt retrain ────────────────────────────────────────────────────────
 
 
@@ -213,13 +250,10 @@ def _attempt_retrain(
     period: int,
 ) -> tuple[TrainedModel, RetrainEvent | None]:
     """Train a challenger, compare with champion, decide promotion."""
-    min_years = ROLLING_WINDOW_YEARS + 1
-    if len(known_yrs) < min_years:
+    window = select_comparison_window(known_yrs, champion.training_years)
+    if window is None:
         return champion, None
-
-    sorted_known = sorted(known_yrs)
-    comparison_year = sorted_known[-1]
-    training_years = sorted_known[-(ROLLING_WINDOW_YEARS + 1):-1]
+    comparison_year, training_years = window
 
     challenger = retrain_gbm(
         df, X, y, year_col, training_years,

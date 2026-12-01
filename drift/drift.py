@@ -267,12 +267,14 @@ class PeriodDriftResult:
 
     @property
     def overall_alert(self) -> str:
-        alerts = [self.score_alert, self.feature_alert, self.auc_alert]
-        if "red" in alerts:
-            return "red"
-        if "amber" in alerts:
-            return "amber"
-        return "green"
+        """The headline alert for the period, taken from the score PSI alone.
+
+        Feature drift and the drop in AUC are still computed and reported
+        alongside it, but they no longer set this colour. A period is judged
+        on how far the model's own score distribution has moved, which is the
+        signal a credit team acts on.
+        """
+        return self.score_alert
 
     def summary_dict(self) -> dict:
         return {
