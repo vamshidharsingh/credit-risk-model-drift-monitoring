@@ -96,16 +96,25 @@ This matters more than it sounds. If you tune anything against your test set, ev
 
 ## 6. Features
 
-17 features for SBA, all of them known at the moment the loan is approved. Nothing that becomes known later can be used, because in production it would not exist yet.
+15 features for SBA, all of them known at the moment the loan is approved. Nothing that becomes known later can be used, because in production it would not exist yet.
 
-**8 numeric:** gross approval amount, SBA guaranteed amount, term in months, initial interest rate, jobs supported, SBA guarantee share (derived), and two missing indicators for interest rate and secondary market flag.
+**7 numeric:** gross approval amount, SBA guaranteed amount, term in months, initial interest rate, jobs supported, SBA guarantee share (derived), and a missing indicator for the interest rate.
 
-**9 categorical:** business type, project state, revolver status, business age, processing method, collateral indicator, secondary market indicator, fixed or variable rate indicator, and NAICS sector (the first two digits of the industry code, derived).
+**8 categorical:** business type, project state, revolver status, business age, processing method, collateral indicator, fixed or variable rate indicator, and NAICS sector (the first two digits of the industry code, derived).
 
-Three details worth knowing:
+### One field deliberately left out
 
-- **Missing indicators carry real information.** `interest_rate_missing` turns out to be the single largest drift signal in the whole project. The fact that a field is blank is itself data.
-- **Rare categories are grouped.** Any category below 0.5% of the training rows becomes "Other", fitted on the training window only. A category never seen in training also becomes "Other" at scoring time, which is what stops the pipeline breaking when a new state or industry code appears.
+The dataset has a `SoldSecMrktInd` column recording whether the lender sold the guaranteed portion of the loan on the secondary market. It is tempting, and it is not a feature, because that sale happens *after* approval. A model scoring a live application cannot know it.
+
+The numbers say the same thing. Its "N" category carries a **55.7% default rate** against a book-wide 7.8%, on only 11,046 of 1.46 million loans. A field where one rare value is seven times the base rate is behaving like an outcome, not like an application form entry.
+
+Removing it also made the model *better*, by 0.005 to 0.019 AUC across the monitoring years. That is the useful lesson: this particular leak was not inflating the score, it was adding noise the model had to work around. Leakage is worth hunting on principle, not only when it flatters you.
+
+### Other details worth knowing
+
+- **Missing indicators carry real information.** `interest_rate_missing` turns out to be the single largest drift signal in the whole project. Whether a field was recorded is itself known at approval, so unlike the secondary market flag it is a fair input.
+- **Rare categories are grouped.** Any category below 0.5% of the training rows becomes "Other". Critically, that grouping is fitted **inside each cross validation fold**, on that fold's training years only. Fitting it once across the whole reference window first would let the validation years shape the grouping and quietly flatter the cross validated score. A category never seen in training also becomes "Other" at scoring time, which stops the pipeline breaking when a new state or industry code appears.
+- **The model is told which columns are categorical.** Ordinal encoding on its own would leave the gradient booster reading a state code as a quantity, able to split only on ranges of an arbitrary ordering. The categorical positions are passed to the model so it splits on subsets of categories instead. Unknown and missing categories become NaN, which it treats as missing rather than as another category.
 - **Numeric blanks are filled with 0 after the indicator is created.** The indicator holds the information; the 0 is just a placeholder that keeps the gradient boosting binning from failing on a column that is entirely blank.
 
 Freddie Mac uses 21 features on the same principle: 10 numeric (credit score, original and combined loan to value, debt to income, interest rate, unpaid balance, loan term, mortgage insurance percentage, number of units, number of borrowers), 5 missing indicators, and 6 categorical fields (first time homebuyer, occupancy status, origination channel, property state, property type, loan purpose).
@@ -114,18 +123,29 @@ Freddie Mac uses 21 features on the same principle: 10 numeric (credit score, or
 
 Two models are trained on the reference years, with time ordered cross validation, meaning every validation fold is later in time than the data used to fit it. Shuffled cross validation would let the model learn from the future and would flatter the result.
 
+Preprocessing is fitted inside each fold, not before them, so the validation year never influences the rare category grouping applied to it.
+
 **SBA, scored on FY1996, the first monitoring year:**
 
-| Model | Cross validated AUC | AUC on FY1996 | Predicted default rate | Actual |
-|---|---|---|---|---|
-| Logistic Regression | 0.8652 | 0.8784 | 7.91% | 8.13% |
-| Gradient Boosting | 0.9501 | **0.9440** | 7.54% | 8.13% |
+| Model | Cross validated AUC | AUC on FY1996 | Predicted default rate | Actual | Gini | KS | Brier |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 0.8655 | 0.8882 | 8.34% | 8.13% | 0.7763 | 0.6260 | 0.04956 |
+| Gradient Boosting | 0.9472 | **0.9533** | 8.18% | 8.13% | 0.9065 | 0.7877 | 0.04028 |
 
-Gradient boosting wins by about 7 percentage points of AUC and becomes the model used throughout. Logistic regression is kept as a transparent reference point, which matters in credit risk where a model often has to be explainable to a regulator.
+**Freddie Mac, scored on 2004:**
 
-Both are well calibrated out of the box, within roughly one percentage point of the true rate, so no recalibration step was added.
+| Model | Cross validated AUC | AUC on 2004 | Predicted default rate | Actual | Gini | KS | Brier |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | **0.8489** | 0.8067 | 0.75% | 1.48% | 0.6133 | 0.4899 | 0.01444 |
+| Gradient Boosting | 0.8422 | 0.8054 | 0.90% | 1.48% | 0.6109 | 0.4800 | 0.01428 |
 
-A cost sensitive decision threshold is also computed, on the stated assumption that a missed default costs five times as much as wrongly declining a good loan: 0.15 for the gradient boosting model, 0.14 for logistic regression. That five to one ratio is an assumption, clearly labelled as such, not something measured from the data.
+Two things worth saying plainly rather than glossing over.
+
+**Gradient boosting wins on SBA and does not on Freddie Mac.** On SBA it is ahead by about 8 points of cross validated AUC, which is decisive. On Freddie Mac the two are within 0.007 of each other and logistic regression is marginally ahead. The gradient booster is still the model carried through the replay on both, for consistency of comparison across datasets, and because the gap is well inside the noise of a five fold estimate. If the goal were the best mortgage model rather than a comparable drift study, that choice would deserve rerunning. Logistic regression is kept and reported throughout anyway, because in regulated credit decisioning explainability is sometimes worth more than accuracy.
+
+**Calibration at baseline is good on SBA and poor on Freddie Mac.** On SBA both models land within a quarter of a point of the true 8.13%. On Freddie Mac both understate: 0.75% and 0.90% against an actual 1.48%, so the model is predicting roughly half the defaults that occur. That is a real weakness in the Freddie Mac baseline, visible only because predicted against actual is tracked, and it is why section 8 treats calibration as a first class measure rather than a footnote.
+
+A cost sensitive decision threshold is also computed, on the stated assumption that a missed default costs five times as much as wrongly declining a good loan: 0.15 for the SBA gradient boosting model, 0.13 for SBA logistic regression. That five to one ratio is an assumption, clearly labelled as such, not something measured from the data.
 
 ## 8. Measuring drift
 
@@ -137,14 +157,32 @@ PSI is the standard drift measure in credit risk. The idea is simple: chop the r
 
 A PSI of 0 means the two distributions are identical. The conventional reading is below 0.10 nothing is happening, 0.10 to 0.25 something is happening, above 0.25 act.
 
-Two implementation details that matter:
+Three implementation details that matter, and the first one is the whole ballgame.
 
-- **Numeric features use quantile bins**, so skewed distributions like loan amount do not end up with nine empty bins and one full one.
+- **The bins must be cut on the reference distribution, including for the score.** An earlier version of this project split the model's scores into ten equal slices between 0 and 1. That looks reasonable and is badly wrong for a default model, because the scores are not spread over [0, 1] at all: on the Freddie Mac reference years **98.6% of them sit below 0.10**, with a median of 0.0038. Nine of the ten slices were therefore nearly empty, both the reference and the current share of the first bin sat around 0.98, and the statistic could barely move however far the scores shifted. Freddie Mac read as perfectly stable for seventeen straight years, and three separate years returned an identical value to four decimal places, which is the giveaway that a metric has stopped measuring. Cut on reference quantiles instead, every bin carries an equal share of the reference and a shift anywhere in the distribution registers. The same seventeen years then show eleven red and one amber. **If you take one thing from this project, take that: a drift metric that never fires is not reassurance, it is a thing to go and check.**
+- **Numeric features use quantile bins** for the same reason, so skewed distributions like loan amount do not end up with nine empty bins and one full one.
 - **Features with 10 or fewer distinct values use value based bins.** This sounds minor and is not. `interest_rate_missing` is 1 for every single reference loan. Quantile binning collapses on a constant column and reports no drift forever, silently missing the largest real signal in the dataset.
+
+One honest limit of PSI as implemented: when a bin empties out completely the share is floored at 0.0001 to keep the logarithm finite, which caps any single bin's contribution. With ten bins that puts a ceiling near 18.4 on the statistic. Values up at that ceiling mean "these two distributions barely overlap", not a magnitude you should read literally.
 
 ### Kolmogorov Smirnov and chi-square
 
 PSI is a summary, and summaries hide things. KS is run on numeric features and reports the largest gap between the two cumulative distributions. Chi-square is run on categorical features and tests whether the category mix has changed more than chance would explain. Together they catch shapes of change that a binned summary can smooth over.
+
+### Discrimination is not calibration
+
+Everything above watches the inputs and the score distribution. None of it answers the question a lender actually needs answered: **when the model says 5%, do 5% of them default?**
+
+Those are two different properties and they fail independently.
+
+| | What it asks | How it is measured here |
+|---|---|---|
+| Discrimination | Does the model put riskier borrowers above safer ones? | AUC, Gini (2 x AUC - 1), KS |
+| Calibration | Are the probabilities set at the right level? | Predicted against actual default rate, Brier score, a ten bin reliability table |
+
+A model can hold its ranking perfectly while its probabilities drift far from reality. That is exactly what happens when the underlying default rate moves: the ordering of borrowers survives, so AUC looks respectable, but every predicted probability is now too low. A lender pricing off those numbers underprices the whole book, and AUC would never have told them.
+
+So each period stores Gini, KS, PR-AUC, Brier and the predicted against actual default rate alongside the drift statistics, and the dashboard plots predicted against actual over time on every dataset. PR-AUC earns its place because defaults are rare: with an 8% base rate, AUC can look healthy while the precision of the top of the ranking is poor, and PR-AUC is the measure that notices.
 
 ### Turning the numbers into one alert
 
@@ -168,25 +206,23 @@ The cost of that choice is real and is recorded in `docs/decisions.md`: Freddie 
 
 Starting at the first monitoring year, the baseline model scores that year's loans, the three drift tests run against the reference distribution, an alert is raised, and the process moves to the next year. The model is never updated during the replay itself; updating is the job of the retraining policies in section 10.
 
-On SBA the 23 monitoring years come back **9 green, 1 amber, 13 red**, and the shape of that sequence is the point:
+On SBA the 23 monitoring years come back **8 green, 1 amber, 14 red**, and the shape of that sequence is the point:
 
 | Years | Score PSI | Alert |
 |---|---|---|
-| FY1996 to FY2004 | 0.003 rising to 0.047 | green |
-| FY2005 | 0.123 | amber |
-| FY2006 onward | 0.344 rising to a peak of 1.105 in FY2012 | red |
+| FY1996 to FY2003 | 0.004 rising to 0.092 | green |
+| FY2004 | 0.140 | amber |
+| FY2005 onward | 0.258 rising to a peak of 1.657 in FY2012 | red |
 
-The model's output holds steady for nine years, tips in FY2005 as the housing boom changes who is borrowing, and goes red in FY2006 without ever recovering.
+The model's output holds steady for eight years, tips in FY2004 as the housing boom changes who is borrowing, and goes red in FY2005 without ever recovering.
 
 Underneath that calm start, the inputs had already moved a long way. In FY1996 the score PSI is 0.0033, about as settled as a number can be, yet four features are already past the red threshold and `sba_guaranteed_pct` has a PSI of 4.84. The guarantee share of SBA loans had changed almost immediately; the model's output barely noticed, because the feature carries little weight in its decisions.
 
 **That gap between a moving input and a steady output is the single most useful lesson in this project.** It is also the reason the feature level view is still on the dashboard even though it no longer sets the alert. Score drift tells you the model's behaviour has changed. Feature drift tells you the world has changed. They are different questions and the second one is often early.
 
-Freddie Mac goes the other way: **17 green out of 17**. Its score PSI never leaves the green band at all, running from 0.005 to a peak of 0.0575 in 2016. Measured on what the model outputs, a mortgage book that lived through 2008 looks completely stable.
+Freddie Mac shows the same shape on a different timetable: **5 green, 1 amber, 11 red**. It stays green from 2004 to 2008, turns red in 2009 as the crisis reshapes the book, and peaks at 1.4482 on 2020 vintages. Its AUC slides from 0.8054 in 2004 to 0.6819 by 2019, and default rates swing from 0.65% to 6.19% on 2007 vintages.
 
-It was not stable. Feature level drift is substantial throughout, with origination channel and original interest rate among the top three drifters in most years, and default rates swinging from 0.65% to 6.19% on 2007 vintages. The model's **ranking** of borrowers survives all of that, which is why its score distribution barely moves, and its AUC still slides from 0.8087 in 2004 to 0.6795 by 2019.
-
-This is the clearest limitation in the project and it is worth stating plainly: a score based alert would have reported nothing wrong on this dataset for seventeen straight years. Section 11 shows what that costs.
+There is some history here worth keeping. An earlier version of this project reported Freddie Mac as green in all seventeen years, and that was written up as a genuine finding: proof that score based monitoring can be blind to drift that lives in the inputs. It was not a finding, it was the binning bug in section 8. The lesson survives in a more useful form — a drift detector that never fires is a thing to go and check, not a thing to write up.
 
 ## 10. Retraining
 
@@ -227,47 +263,50 @@ The retrained models reuse the baseline's hyperparameters rather than re-tuning.
 
 | Policy | Attempts | Promotions | Mean AUC, monitoring | AUC on the held back years |
 |---|---|---|---|---|
-| Never retrain | 0 | 0 | 0.7513 | 0.7441 |
-| Scheduled | 17 | 13 | 0.8246 | **0.9251** |
-| Triggered by drift | 13 | 9 | 0.8215 | **0.9251** |
+| Never retrain | 0 | 0 | 0.8155 | 0.7504 |
+| Scheduled | 17 | 13 | 0.8740 | **0.9218** |
+| Triggered by drift | 14 | 12 | 0.8723 | **0.9218** |
 
-The untouched model falls from 0.9440 on FY1996 to a low of 0.5987 and limps back to 0.7597 by FY2018. The retrained models recover above 0.94 from FY2013 onward. On the three held back years the gap is **0.1810 AUC**, about a fifth of the retrained model's sorting power.
+The untouched model falls from 0.9533 on FY1996 to a low of 0.6296 on FY2010 and limps back to 0.7635 by FY2018. On the three held back years the gap is **0.1714 AUC**, about a fifth of the retrained model's sorting power.
 
-The comparison between the two retraining policies is the useful result here: **triggering on alerts reached exactly the same final accuracy as retraining every year, using 9 promotions instead of 13.** Both policies finish on the same model, `gbm_FY2009-2011`, and both score 0.9251 on the held back years. Four full retrain and validation cycles are avoided for nothing.
+The comparison between the two retraining policies is the useful result: **triggering on alerts reached exactly the same final accuracy as retraining every year, using 12 promotions instead of 13.** Both finish on the same model, `gbm_FY2009-2011`, and both score 0.9218 on the held back years. The trigger pays a tiny price while monitoring, 0.8723 against 0.8740, because it leaves the baseline alone through the green years while the schedule has already started retraining.
 
-The trigger pays a small price while monitoring, and it is worth being precise about it: mean monitoring AUC 0.8215 against 0.8246, a gap of 0.0031. It leaves the baseline alone through the nine green years when the schedule has already started retraining, and catches up once drift is real.
+Three honest wrinkles:
 
-Two honest wrinkles:
-
-- **Even retraining does not save you during the crisis.** Through FY2006 to FY2010 the retrained models still sit between 0.63 and 0.80, because the rolling window is training on pre crisis data while the crisis is happening. No retraining policy can learn a regime that has not yet produced labels. The recovery only arrives from FY2011, when crisis era loans finally enter the training window.
-- **The four rejections** happened at FY2007, FY2008, FY2015 and FY2017, the same four under both policies.
+- **Even retraining does not save you during the crisis.** Through FY2006 to FY2010 the retrained models still sit in the 0.63 to 0.80 range, because the rolling window is training on pre crisis data while the crisis is happening. No retraining policy can learn a regime that has not yet produced labels. Recovery arrives from FY2011, when crisis era loans finally enter the training window.
+- **Retraining is actively worse in three years**, FY2007 to FY2009, the worst being 0.048 down in FY2009. A model refreshed on 2003 to 2005 data is worse on crisis loans than the older one, because it has learned a boom that has just ended.
+- **The rejections** fall at FY2002, FY2004, FY2007 and FY2008 for the schedule; the trigger is not running in 2002 or 2004, so it only rejects at FY2007 and FY2008.
 
 ### Freddie Mac
 
 | Policy | Attempts | Promotions | Mean AUC, monitoring | AUC on the held back years |
 |---|---|---|---|---|
-| Never retrain | 0 | 0 | 0.7866 | 0.7532 |
-| Scheduled | 14 | 6 | 0.7988 | **0.7697** |
-| Triggered by drift | 0 | 0 | 0.7866 | 0.7532 |
+| Never retrain | 0 | 0 | 0.7927 | 0.7654 |
+| Scheduled | 14 | 9 | 0.7915 | **0.7777** |
+| Triggered by drift | 11 | 8 | 0.7919 | **0.7777** |
 
-Freddie Mac is the counter example, and it is the more instructive half of the comparison.
+The same result, on a second real dataset with a different shape of drift. The trigger makes 11 attempts against the schedule's 14, promotes 8 against 9, finishes on the same champion `gbm_FY2014-2016`, and scores the same 0.7777 on the untouched 2021 to 2023 years.
 
-Because the score PSI never leaves green, the drift trigger **never fires**. Its row is identical to never retraining, down to the last decimal, because it is never retraining. Meanwhile the yearly schedule, which ignores the alert entirely, promoted six challengers and finished 0.0165 AUC ahead on the held back years.
+Two datasets reaching the same conclusion independently is what makes the recommendation worth stating: **retrain when the monitoring tells you to, not on the calendar.** You land in the same place and do it less often.
 
-So the honest summary across both datasets is narrower than "alert driven retraining is always better":
-
-- Where drift shows up in the model's output, as on SBA, the trigger matches a yearly schedule at lower cost.
-- Where drift stays in the inputs and the model's output absorbs it, as here, a score based trigger sees nothing and you lose the benefit of retraining altogether.
-
-Knowing which situation you are in is the job of the feature level panel, not the alert. That is the practical reason it is still on the dashboard.
-
-The effect of retraining is smaller here than on SBA in any case, about 1.7 points of AUC rather than 18, because mortgage drift is gentler. The worst year is 2019 at 0.6795.
+The effect of retraining is much smaller here than on SBA, 0.0123 of AUC rather than 0.17. Two reasons, both worth understanding. The 24 month outcome window means a Freddie Mac model is only two years stale when it retrains, against six years for SBA. And the mortgage book did not undergo a structural reporting change the way SBA did in FY2009. The worst year is 2019 at 0.6819.
 
 ### UCI benchmark
 
-Baseline AUC 0.819 on held out data, 0.755 cross validated. Across 20 synthetic periods of injected drift the alerts come back **1 green, 2 amber, 17 red**.
+Baseline AUC **0.755, five fold cross validated**. The in-sample figure on the reference rows is 0.819, and it is reported but not used for anything: a model graded on the rows it was fitted on is not a baseline. Every AUC drop here is measured from 0.755.
 
-That is the sanity check the benchmark exists for. Drift is injected deliberately and at known strength, so a detector that works should stay quiet at the mildest level and escalate as the injection gets stronger. It does: the first period is green, the next two amber, and everything beyond is red.
+Across 20 synthetic periods of injected drift the alerts come back **1 green, 2 amber, 17 red**, and the order is what matters:
+
+| Period | Injected intensity | Score PSI | Alert |
+|---|---|---|---|
+| P1 | 0.1 | 0.0286 | green |
+| P2 | 0.2 | 0.1249 | amber |
+| P3 | 0.3 | 0.3515 | red |
+| P11 to P15 | 1.8 to 3.0, the severe phase | up to 3.3754 | red |
+| P19 | 1.0, winding back down | 0.2582 | red |
+| P20 | 0.5, lowest of the recovery phase | 0.1664 | amber |
+
+Drift is injected deliberately and at known strength, so a working detector should stay quiet at the mildest level, escalate as the injection grows, and come back down as it is wound off. It does exactly that: green at 0.1, amber at 0.2, red from 0.3 through the severe phase, and back to amber by the final recovery period. That round trip is the sanity check the benchmark exists for.
 
 ## 12. Reading the dashboard
 
@@ -275,11 +314,11 @@ Seven tabs.
 
 | Tab | What to look at |
 |---|---|
-| **Overview** | Headline cards and the alert timeline. The wall of red is the honest result. The default rate chart shows the crisis spike to 27.5% on FY2007 loans. |
-| **Drift Analysis** | Score PSI against the alert bands, the feature PSI heatmap, and baseline AUC decay. The heatmap is where you see interest rate fields turn deep red from FY2009. |
-| **Model Performance** | The key chart. Grey never recovers, green and blue climb back above 0.94. Blue is hidden underneath green because the two policies are identical here. Below it, every retrain attempt with its bootstrap interval and the promote or reject decision. |
+| **Overview** | Headline cards and the alert timeline: eight green years, one amber, then red from FY2005 on. The default rate chart shows the crisis spike to 27.5% on FY2007 loans. |
+| **Drift Analysis** | Score PSI against the alert bands, the feature PSI heatmap, baseline AUC decay, and the calibration chart. The heatmap is where you see interest rate fields turn deep red from FY2009. The calibration chart is where you see the model keep its ranking while its probabilities go badly wrong. |
+| **Model Performance** | The key chart. Grey never recovers; the two retrained lines climb back above 0.94 and finish together. The thick grey underlay and the dashed trigger line are drawn so overlapping policies stay visible. Below it, every retrain attempt with its bootstrap interval and the promote or reject decision. |
 | **Strategy Comparison** | The summary table, the held back year results, and the AUC lift bars. |
-| **Freddie Mac** | The whole pipeline again on mortgages, where the score stays green in all 17 periods while the inputs drift underneath. |
+| **Freddie Mac** | The whole pipeline again on mortgages: green through 2004 to 2008, red from 2009, and the same conclusion about retraining policy reached independently. |
 | **UCI Benchmark** | The synthetic drift test, with the injected intensity shown against what the detector reported. |
 | **About** | Method, thresholds and dataset summary. |
 
@@ -291,10 +330,16 @@ Seven tabs.
 The default rate is about 9%, so a model that predicts "no default" for everyone scores 91% accuracy and is worthless. AUC asks a question that survives class imbalance: given one loan that defaulted and one that did not, how often does the model rank the defaulter as riskier? 0.50 is a coin toss, 1.00 is perfect.
 
 **Why gradient boosting over logistic regression?**
-On this data it is worth about 7 points of AUC, 0.9440 against 0.8784. Logistic regression is still trained and reported, because in regulated credit decisioning explainability is sometimes worth more than accuracy, and a reviewer will want to know you understand that rather than reaching for the strongest model by reflex.
+On SBA it is worth about 8 points of cross validated AUC, 0.9472 against 0.8655. On Freddie Mac it is worth nothing: the two are within 0.007 and logistic regression is marginally ahead, which the walkthrough says rather than hides. The booster is carried through both replays for a like for like comparison. Logistic regression is still trained and reported, because in regulated credit decisioning explainability is sometimes worth more than accuracy, and a reviewer will want to know you understand that rather than reaching for the strongest model by reflex.
 
 **Is the model calibrated, or just good at ranking?**
-Both, as it happens. Gradient boosting predicted 7.54% against an actual 8.13%, logistic regression 7.91% against 8.13%. That is close enough that no recalibration layer was added. Ranking and calibration are different properties and a model can be excellent at one and poor at the other, which matters when the score feeds a pricing decision rather than just an approve or decline.
+Both are tracked separately, every period, because they fail independently. Ranking is AUC, Gini and KS; calibration is the predicted against the actual default rate, plus a Brier score and a ten bin reliability table. The dashboard plots predicted against actual over time for all three datasets. A model can hold its ranking while its probabilities drift far below reality, which is what happens when the base rate moves, and a lender pricing off those probabilities would underprice the whole book without AUC ever flinching.
+
+**Why treat the categorical fields as categorical rather than just encoding them?**
+Because an ordinal code is a lie about the data. Encode fifty states as 0 to 49 and leave the model to read that as a number, and it can only split on ranges of an ordering that means nothing. The categorical positions are passed to the gradient booster so it splits on subsets of categories instead, which is what the field actually is. Unknown and missing values become NaN, which it treats as missing rather than as a fifty first state.
+
+**Where exactly is your preprocessing fitted?**
+Inside each fold, not before them. Rare category grouping is fitted on that fold's training years and applied to its validation year, and then once more on the whole reference window for the final model. Fitting it once up front is the common shortcut, and it lets the validation years influence the grouping and nudges the cross validated score upward. It is unsupervised so the effect is small, but small and invisible is the worst kind.
 
 **How did you choose the decision threshold?**
 From an explicit cost assumption, that a missed default costs five times a wrongly declined good loan, which gives 0.15. Sensitivities at three to one and ten to one are also computed. The ratio is an assumption and is labelled as one, because in a real engagement that number comes from the business, not from the data.
@@ -307,6 +352,9 @@ Four separate guards. Features are restricted to fields known at origination. Cr
 **What is label delay and why does it matter so much here?**
 An SBA loan's outcome is not known for five years. So at year Y the freshest usable labels are from year Y minus 6. The first retrain is therefore impossible before FY2000, and every retrained model is six years stale on the day it goes live. Most write ups of this kind quietly retrain on data they could not have had, which makes retraining look better than it is.
 
+**Did you actually find any leakage?**
+Yes, one. `SoldSecMrktInd` records whether the lender sold the guaranteed portion on the secondary market, which is settled after approval, so a model scoring an application cannot know it. Its "N" value carries a 55.7% default rate against a 7.8% base on 11,046 of 1.46 million loans, which is an outcome wearing the costume of an application field. It was removed. The interesting part is that removing it *raised* out of sample AUC by 0.005 to 0.019, so it was never propping the model up. Leakage is worth hunting because it is wrong, not only when it flatters you.
+
 **Why is the test set scored only once?**
 Because a test set you look at twice is a validation set. If you check the held back years, see a disappointing number and change anything, that number stops estimating future performance.
 
@@ -315,8 +363,14 @@ Because a test set you look at twice is a validation set. If you check the held 
 **What is PSI and where does 0.25 come from?**
 PSI compares the share of data falling into each of 10 bins, reference against current, and sums the divergence. The 0.10 and 0.25 cut points are the long standing convention in credit risk rather than anything derived from this data. They are configurable in one place, `drift/config.py`.
 
-**Why three drift tests instead of just PSI?**
-Because on this dataset one test would have failed. For nine years the score PSI stayed green while four or more features were already red. A team watching only the model output would have seen nothing wrong until FY2005; a team watching the inputs saw it in FY1996. PSI is a binned summary and summaries hide shape changes, so KS covers numeric features and chi-square covers categorical ones.
+**How do you choose the bins? This is the question I would ask.**
+From the reference distribution, as quantiles, so each bin holds an equal share of the reference. This is not a detail. An earlier version of this project binned the model's scores into ten equal slices of [0, 1], which is the obvious thing to do and is wrong for a default model: 98.6% of its scores sit below 0.10, so nine slices were empty and the statistic could not move. Freddie Mac read as stable for seventeen straight years, and three different years returned the same value to four decimal places. Re-cut on reference quantiles, eleven of those years are red. A drift detector that never fires deserves suspicion before it deserves trust.
+
+**Why run KS and chi-square as well, if only PSI sets the alert?**
+Because PSI is a binned summary and summaries hide shape changes. Two distributions can put the same mass in every bin and still differ inside them; KS catches that on numeric features by looking at the largest gap between the cumulative distributions, and chi-square tests whether a categorical mix has moved more than chance explains. They are reported next to the alert rather than driving it, so a red badge means one specific thing and the other two tell you why.
+
+**Why does only the score set the alert, when feature drift is often earlier?**
+That was a deliberate trade, and it has a cost worth naming. One measure means one meaning: a red badge always says the model's own output distribution has moved, which is the thing a credit team acts on. Taking the worst of three signals made red ambiguous, because it could equally mean three unrelated columns had changed shape. The cost is that feature drift can run ahead of score drift, so the feature level view stays on the dashboard and this project's own history shows why you need it.
 
 **You said every SBA period is red. Isn't that a broken detector?**
 It is a real property of the data, and the project says so rather than tuning until the chart looks nicer. Two structural things happen: the 2007 to 2009 crisis reshapes default behaviour, and SBA begins recording interest rates in FY2009 after leaving the field blank for every loan before then, which alone produces a PSI around 18. There is no quiet stretch for a trigger to skip. The Freddie Mac dataset exists in this project precisely because this result on its own would not be informative.
@@ -327,7 +381,7 @@ You often cannot, automatically, and this project has a clean example. The large
 ### On the retraining design
 
 **Why champion and challenger rather than just deploying the new model?**
-Because most retrains are not improvements. Here 4 of 17 challengers failed to clear the bar and were rejected. In a real organisation every model swap costs validation, documentation and sign off, so swapping on noise is expensive as well as pointless.
+Because most retrains are not improvements. Here 4 of 17 scheduled challengers failed to clear the bar and were rejected, and on Freddie Mac 5 of 14. In a real organisation every model swap costs validation, documentation and sign off, so swapping on noise is expensive as well as pointless.
 
 **Why bootstrap the comparison?**
 A single AUC difference on one year of data is a point estimate with real uncertainty. Resampling 200 times gives an interval, so a 0.004 difference can be recognised as noise rather than treated as a win.
@@ -339,7 +393,7 @@ It is deliberately conservative and is a judgement call, not an optimum. Set it 
 A 3 year rolling window gives only two time ordered cross validation folds. Searching a grid on that would mostly fit noise, and it would multiply runtime for a result you could not trust.
 
 **Scheduled and drift triggered tie on SBA. Doesn't that make the whole exercise pointless?**
-On SBA they separate and the trigger wins on cost: identical final accuracy, 9 promotions instead of 13. On Freddie Mac the trigger never fires at all, so it collapses onto never retraining and gives up the 0.0165 AUC the schedule gained. The honest conclusion is conditional, not general: a score based trigger matches a fixed schedule more cheaply **when the drift reaches the model's output**, and misses it entirely when the drift stays in the inputs.
+They separate, and the trigger wins on cost on both datasets. SBA: identical final accuracy, 12 promotions instead of 13. Freddie Mac: identical final accuracy and the same final champion, 8 promotions instead of 9 from 11 attempts instead of 14. Two datasets with very different drift reaching the same answer is what makes it worth saying: **retrain when the monitoring tells you to, not on the calendar.** The caveat is that this is a score based trigger, so it fires on drift that reaches the model's output; feature drift can run ahead of that, which is why the feature view stays on the dashboard.
 
 **Why does AUC stay poor through the crisis even with retraining?**
 Because of label delay. During 2007 the only labelled data available is pre crisis, so the retrained model is learning the old regime while the new one is happening. No policy can fix this; it is a hard limit of supervised learning under delayed outcomes. Performance recovers from FY2011, once crisis era loans have outcomes.
@@ -356,7 +410,7 @@ Prediction volume and input null rates, which catch pipeline breakage faster tha
 So the dashboard never trains anything. It renders exactly what the pipeline produced, it starts instantly, and anyone can clone the repository and see the real results without the raw data, which cannot be redistributed anyway.
 
 **What is tested?**
-76 tests. 31 on the drift mathematics, including the binary indicator case that naive quantile binning gets wrong, empty inputs, unseen categories and the alert rule. 16 on retraining: the comparison window, including the real replay years where no fair comparison exists, and the promotion rule, including the real case that the margin alone would have let through. 12 on label delay, which is the no look ahead guarantee. 10 on label derivation, including boundary cases exactly at the five year mark. 7 on the split rule.
+78 tests. 33 on the drift mathematics, including the binary indicator case that naive quantile binning gets wrong, empty inputs, unseen categories and the alert rule. 16 on retraining: the comparison window, including the real replay years where no fair comparison exists, and the promotion rule, including the real case that the margin alone would have let through. 12 on label delay, which is the no look ahead guarantee. 10 on label derivation, including boundary cases exactly at the five year mark. 7 on the split rule.
 
 ### On judgement
 

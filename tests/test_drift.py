@@ -82,6 +82,27 @@ class TestPSIScores:
         cur = rng.beta(4, 6, 10_000)
         assert compute_psi_scores(ref, cur) > 0.1
 
+    def test_detects_a_shift_in_scores_bunched_near_zero(self):
+        """The real shape of a default model's output.
+
+        Almost all scores sit below 0.10, so ten equal-width bins across
+        [0, 1] leave nine of them empty and the statistic cannot move. Bins
+        cut on the reference quantiles have to register a shift this large.
+        """
+        rng = np.random.default_rng(42)
+        ref = rng.beta(1, 120, 50_000)   # ~99% below 0.05
+        cur = rng.beta(1, 60, 50_000)    # same shape, mass roughly doubled
+
+        assert (ref < 0.10).mean() > 0.95, "reference should be bunched near zero"
+        assert compute_psi_scores(ref, cur) > 0.25
+
+    def test_counts_scores_outside_the_reference_range(self):
+        """Current scores beyond the reference min and max must not vanish."""
+        rng = np.random.default_rng(0)
+        ref = rng.uniform(0.2, 0.4, 10_000)
+        cur = rng.uniform(0.6, 0.9, 10_000)
+        assert compute_psi_scores(ref, cur) > 1.0
+
 
 class TestKSNumeric:
     def test_identical_is_zero(self):
@@ -155,7 +176,7 @@ class TestPeriodDriftResult:
         return PeriodDriftResult(
             period=2000, n_samples=1000, n_defaults=50, default_rate=0.05,
             score_psi=score_psi, feature_drifts=feature_drifts or [],
-            auc=0.90, auc_drop=auc_drop, reference_auc=0.91,
+            auc=0.90, auc_drop=auc_drop, deployment_auc=0.91,
         )
 
     def test_green_overall(self):

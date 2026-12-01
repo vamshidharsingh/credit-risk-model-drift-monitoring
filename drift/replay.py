@@ -20,7 +20,7 @@ def replay_monitoring(
     year_col: str,
     reference_years: list[int],
     monitoring_years: list[int],
-    reference_auc: float,
+    deployment_auc: float,
     prepare_fn: Callable,
 ) -> list[PeriodDriftResult]:
     """Score each monitoring year, measure drift against reference.
@@ -37,8 +37,10 @@ def replay_monitoring(
         Years the model was trained on.
     monitoring_years : list[int]
         Years to replay through.
-    reference_auc : float
-        Out-of-sample AUC from baseline evaluation.
+    deployment_auc : float
+        The model's AUC on the first period it had not seen. Drops are
+        measured against this, so it is the performance at deployment, not
+        performance on the training years.
     prepare_fn : callable
         Feature preparation function (e.g. ``prepare_sba_features``).
 
@@ -82,7 +84,7 @@ def replay_monitoring(
 
         # AUC drop from reference baseline
         auc = yr_metrics.auc if yr_metrics else None
-        auc_drop = (reference_auc - auc) if auc is not None else None
+        auc_drop = (deployment_auc - auc) if auc is not None else None
 
         n_defaults = int(yr_y.sum())
 
@@ -95,7 +97,13 @@ def replay_monitoring(
             feature_drifts=feature_drifts,
             auc=auc,
             auc_drop=auc_drop,
-            reference_auc=reference_auc,
+            deployment_auc=deployment_auc,
+            gini=yr_metrics.gini if yr_metrics else None,
+            ks=yr_metrics.ks if yr_metrics else None,
+            pr_auc=yr_metrics.pr_auc if yr_metrics else None,
+            brier=yr_metrics.brier if yr_metrics else None,
+            predicted_default_rate=yr_metrics.overall_predicted if yr_metrics else None,
+            calibration_bins=yr_metrics.calibration_bins if yr_metrics else [],
         ))
 
     return results

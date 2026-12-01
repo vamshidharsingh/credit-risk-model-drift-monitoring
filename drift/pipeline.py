@@ -68,23 +68,43 @@ def _build_lr_pipeline(numeric_cols: list[str], categorical_cols: list[str]) -> 
 
 
 def _build_gbm_pipeline(numeric_cols: list[str], categorical_cols: list[str]) -> Pipeline:
-    """Build a HistGradientBoosting pipeline with ordinal encoding for categoricals."""
+    """Build a HistGradientBoosting pipeline that knows which columns are categorical.
+
+    Ordinal encoding alone is not enough. Left unflagged, the model reads the
+    code for a state or a NAICS sector as a quantity and can only split it on
+    ranges of an arbitrary ordering. Passing the categorical positions turns on
+    the model's own handling, which splits on subsets of categories instead.
+    Unknown and missing categories are encoded as NaN, which the model treats
+    as a missing value rather than as another category.
+    """
     transformers = []
     if numeric_cols:
         transformers.append(("num", "passthrough", numeric_cols))
     if categorical_cols:
         transformers.append((
             "cat",
-            OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1),
+            OrdinalEncoder(
+                handle_unknown="use_encoded_value",
+                unknown_value=np.nan,
+                encoded_missing_value=np.nan,
+            ),
             categorical_cols,
         ))
 
     preprocessor = ColumnTransformer(transformers, remainder="drop")
+
+    # The transformer emits the numeric columns first and the ordinal codes
+    # after them, so the categorical positions are the tail of the output.
+    if categorical_cols:
+        categorical_features = [False] * len(numeric_cols) + [True] * len(categorical_cols)
+    else:
+        categorical_features = "from_dtype"
+
     return Pipeline([
         ("preprocessor", preprocessor),
         ("classifier", HistGradientBoostingClassifier(
             random_state=SEED,
-            categorical_features="from_dtype" if not categorical_cols else None,
+            categorical_features=categorical_features,
         )),
     ])
 
@@ -130,17 +150,17 @@ def train_baseline(
     ref_X = X.loc[mask].reset_index(drop=True)
     ref_y = y.loc[mask].astype(int).reset_index(drop=True)
 
-    # Group rare categories on reference data
-    ref_X, _, rare_map = group_rare_categories(ref_X, None, categorical_cols)
-
-    # Time-ordered CV folds
+    # Rare-category grouping is NOT applied here. It is fitted inside each CV
+    # fold on that fold's training years only, and once more on the whole
+    # reference window for the final model. Fitting it here first would let
+    # the validation folds influence the grouping and flatter the CV score.
     folds = _time_ordered_cv_folds(ref_df, year_col, sorted(reference_years))
 
     # Tune and train LR
     lr_grid = TUNING_GRID_LR_FAST if fast else TUNING_GRID_LR
     lr_model = _tune_and_train(
         "logistic_regression", ref_X, ref_y, folds, _build_lr_pipeline,
-        lr_grid, "classifier__C", numeric_cols, categorical_cols, rare_map,
+        lr_grid, "classifier__C", numeric_cols, categorical_cols,
         sorted(reference_years),
     )
 
@@ -148,7 +168,7 @@ def train_baseline(
     gbm_grid = TUNING_GRID_GBM_FAST if fast else TUNING_GRID_GBM
     gbm_model = _tune_and_train_gbm(
         "gradient_boosting", ref_X, ref_y, folds, _build_gbm_pipeline,
-        gbm_grid, numeric_cols, categorical_cols, rare_map,
+        gbm_grid, numeric_cols, categorical_cols,
         sorted(reference_years),
     )
 
@@ -165,7 +185,6 @@ def _tune_and_train(
     param_prefix: str,
     numeric_cols: list[str],
     categorical_cols: list[str],
-    rare_map: dict,
     training_years: list[int],
 ) -> TrainedModel:
     """Tune LR by grid search with time-ordered CV, then refit on all data."""
@@ -180,11 +199,17 @@ def _tune_and_train(
             for k, v in params.items():
                 pipe.set_params(**{f"{param_prefix.rsplit('__', 1)[0]}__{k}": v})
 
+            # Grouping is fitted on this fold's training rows and applied to
+            # its validation rows, so the validation years never shape it.
+            fold_train, fold_val, _ = group_rare_categories(
+                X.iloc[train_idx], X.iloc[val_idx], categorical_cols,
+            )
+
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                pipe.fit(X.iloc[train_idx], y.iloc[train_idx])
+                pipe.fit(fold_train, y.iloc[train_idx])
 
-            y_prob = pipe.predict_proba(X.iloc[val_idx])[:, 1]
+            y_prob = pipe.predict_proba(fold_val)[:, 1]
             auc = compute_metrics(y.iloc[val_idx].values, y_prob).auc
             fold_aucs.append(auc)
 
@@ -199,9 +224,13 @@ def _tune_and_train(
     for k, v in best_params.items():
         final_pipe.set_params(**{f"{param_prefix.rsplit('__', 1)[0]}__{k}": v})
 
+    # The final model trains on the whole reference window, so the grouping
+    # is fitted there too, and that map is what scoring later applies.
+    X_final, _, rare_map = group_rare_categories(X, None, categorical_cols)
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        final_pipe.fit(X, y)
+        final_pipe.fit(X_final, y)
 
     return TrainedModel(
         name=name,
@@ -224,7 +253,6 @@ def _tune_and_train_gbm(
     param_grid: dict,
     numeric_cols: list[str],
     categorical_cols: list[str],
-    rare_map: dict,
     training_years: list[int],
 ) -> TrainedModel:
     """Tune GBM by grid search over its own multi-param grid."""
@@ -239,11 +267,17 @@ def _tune_and_train_gbm(
             pipe_params = {f"classifier__{k}": v for k, v in params.items()}
             pipe.set_params(**pipe_params)
 
+            # Grouping is fitted on this fold's training rows and applied to
+            # its validation rows, so the validation years never shape it.
+            fold_train, fold_val, _ = group_rare_categories(
+                X.iloc[train_idx], X.iloc[val_idx], categorical_cols,
+            )
+
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                pipe.fit(X.iloc[train_idx], y.iloc[train_idx])
+                pipe.fit(fold_train, y.iloc[train_idx])
 
-            y_prob = pipe.predict_proba(X.iloc[val_idx])[:, 1]
+            y_prob = pipe.predict_proba(fold_val)[:, 1]
             auc = compute_metrics(y.iloc[val_idx].values, y_prob).auc
             fold_aucs.append(auc)
 
@@ -258,9 +292,13 @@ def _tune_and_train_gbm(
     pipe_params = {f"classifier__{k}": v for k, v in best_params.items()}
     final_pipe.set_params(**pipe_params)
 
+    # The final model trains on the whole reference window, so the grouping
+    # is fitted there too, and that map is what scoring later applies.
+    X_final, _, rare_map = group_rare_categories(X, None, categorical_cols)
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        final_pipe.fit(X, y)
+        final_pipe.fit(X_final, y)
 
     return TrainedModel(
         name=name,

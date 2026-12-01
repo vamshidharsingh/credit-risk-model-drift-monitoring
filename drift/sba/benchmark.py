@@ -98,8 +98,8 @@ def run_sba_benchmark(
     first_mon = split.monitoring_years[0]
     first_mask = (df["ApprovalFY"] == first_mon) & y.notna()
     _, first_metrics = score_period(gbm_model, X.loc[first_mask], y.loc[first_mask])
-    reference_auc = first_metrics.auc
-    print(f"  GBM AUC on first monitoring year (FY{first_mon}): {reference_auc:.4f}")
+    deployment_auc = first_metrics.auc
+    print(f"  GBM AUC on first monitoring year (FY{first_mon}): {deployment_auc:.4f}")
 
     # Step 5: Drift replay
     print(f"\n[5/6] Running drift replay through {len(split.monitoring_years)} "
@@ -111,7 +111,7 @@ def run_sba_benchmark(
         year_col="ApprovalFY",
         reference_years=list(split.reference_years),
         monitoring_years=list(split.monitoring_years),
-        reference_auc=reference_auc,
+        deployment_auc=deployment_auc,
         prepare_fn=prepare_sba_features,
     )
     print(f"  Replay took {time.time() - t0:.1f}s")
@@ -188,7 +188,7 @@ def run_sba_benchmark(
             "monitoring": list(split.monitoring_years),
             "final_eval": list(split.final_eval_years),
         },
-        "baseline_reference_auc": reference_auc,
+        "deployment_auc": deployment_auc,
         "drift_results": [r.summary_dict() for r in drift_results],
         "strategies": {s.name: s.to_dict() for s in strategies},
     }

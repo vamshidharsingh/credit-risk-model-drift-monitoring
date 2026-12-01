@@ -32,6 +32,7 @@ from drift.drift import (
     compute_psi_scores,
 )
 from drift.features import prepare_uci_features
+from drift.metrics import compute_metrics
 from drift.uci.loader import load_uci
 
 
@@ -186,10 +187,18 @@ def run_uci_benchmark(seed: int = SEED) -> dict:
         warnings.simplefilter("ignore")
         pipe.fit(X_ref, y_ref)
 
-    # Score reference to get baseline score distribution
+    # Score the reference set to get the baseline score distribution. PSI is
+    # meant to compare live scores against the development sample's own score
+    # distribution, so using in-sample scores here is correct.
     ref_scores = pipe.predict_proba(X_ref)[:, 1]
-    ref_auc = roc_auc_score(y_ref, ref_scores)
-    print(f"  Baseline AUC (reference): {ref_auc:.4f}")
+
+    # The AUC of those same in-sample scores is NOT a fair baseline: the model
+    # is being graded on the rows it was fitted on. The cross-validated figure
+    # is the honest estimate, and it is what every AUC drop is measured from.
+    in_sample_auc = roc_auc_score(y_ref, ref_scores)
+    deployment_auc = float(cv_scores.mean())
+    print(f"  Baseline AUC (5-fold CV, used as the drop baseline): {deployment_auc:.4f}")
+    print(f"  In-sample AUC on the reference rows (not used): {in_sample_auc:.4f}")
 
     # Generate simulated periods
     print("Generating 20 simulated drift periods...")
@@ -203,8 +212,12 @@ def run_uci_benchmark(seed: int = SEED) -> dict:
         "dataset": "uci",
         "n_reference": len(df_ref),
         "n_pool": len(df_pool),
-        "baseline_auc": round(ref_auc, 4),
-        "baseline_cv_auc": round(float(cv_scores.mean()), 4),
+        "baseline_auc_cv": round(deployment_auc, 4),
+        "baseline_auc_in_sample": round(in_sample_auc, 4),
+        # Kept so older readers of this file do not break; same value as
+        # baseline_auc_cv, which is the one to use.
+        "baseline_auc": round(deployment_auc, 4),
+        "baseline_cv_auc": round(deployment_auc, 4),
         "seed": seed,
         "periods": [],
     }
@@ -212,11 +225,15 @@ def run_uci_benchmark(seed: int = SEED) -> dict:
     for p in periods:
         X_p, y_p, _, _, _ = prepare_uci_features(p.df)
 
-        # Score with baseline model
+        # Score with baseline model. compute_metrics gives the full set —
+        # Gini, KS, PR-AUC, Brier and calibration — on the same footing as the
+        # SBA and Freddie Mac replays, so the three datasets are comparable.
         scores_p = pipe.predict_proba(X_p)[:, 1]
         try:
-            auc_p = roc_auc_score(y_p, scores_p)
+            period_metrics = compute_metrics(y_p.values, scores_p)
+            auc_p = period_metrics.auc
         except ValueError:
+            period_metrics = None
             auc_p = None
 
         # Score PSI
@@ -227,7 +244,7 @@ def run_uci_benchmark(seed: int = SEED) -> dict:
             X_ref, X_p, numeric_cols, categorical_cols,
         )
 
-        auc_drop = (ref_auc - auc_p) if auc_p is not None else None
+        auc_drop = (deployment_auc - auc_p) if auc_p is not None else None
 
         period_result = PeriodDriftResult(
             period=p.period_id,
@@ -238,7 +255,15 @@ def run_uci_benchmark(seed: int = SEED) -> dict:
             feature_drifts=feature_drifts,
             auc=auc_p,
             auc_drop=auc_drop,
-            reference_auc=ref_auc,
+            deployment_auc=deployment_auc,
+            gini=period_metrics.gini if period_metrics else None,
+            ks=period_metrics.ks if period_metrics else None,
+            pr_auc=period_metrics.pr_auc if period_metrics else None,
+            brier=period_metrics.brier if period_metrics else None,
+            predicted_default_rate=(
+                period_metrics.overall_predicted if period_metrics else None
+            ),
+            calibration_bins=period_metrics.calibration_bins if period_metrics else [],
         )
 
         period_dict = period_result.summary_dict()

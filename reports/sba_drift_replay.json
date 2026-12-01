@@ -6,15 +6,93 @@
       "period": 1996,
       "n_samples": 39744,
       "default_rate_pct": 8.13,
-      "score_psi": 0.0033,
+      "score_psi": 0.0152,
       "score_alert": "green",
       "n_features_amber": 4,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.944,
+      "auc": 0.9533,
       "auc_drop": 0.0,
+      "gini": 0.9065,
+      "ks": 0.7877,
+      "pr_auc": 0.6806,
+      "brier": 0.04028,
+      "predicted_default_rate_pct": 8.18,
+      "calibration_gap_pct": 0.05,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 32879,
+          "mean_predicted": 0.0119,
+          "mean_actual": 0.0106
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1917,
+          "mean_predicted": 0.1432,
+          "mean_actual": 0.1555
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 1050,
+          "mean_predicted": 0.2481,
+          "mean_actual": 0.2771
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 784,
+          "mean_predicted": 0.3469,
+          "mean_actual": 0.3635
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 627,
+          "mean_predicted": 0.4505,
+          "mean_actual": 0.4258
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 598,
+          "mean_predicted": 0.5498,
+          "mean_actual": 0.5167
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 528,
+          "mean_predicted": 0.648,
+          "mean_actual": 0.6345
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 640,
+          "mean_predicted": 0.753,
+          "mean_actual": 0.7422
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 611,
+          "mean_predicted": 0.8465,
+          "mean_actual": 0.8674
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 110,
+          "mean_predicted": 0.9187,
+          "mean_actual": 0.8636
+        }
+      ],
       "top_drifting": [
         {
           "name": "sba_guaranteed_pct",
@@ -67,15 +145,93 @@
       "period": 1997,
       "n_samples": 38823,
       "default_rate_pct": 7.2,
-      "score_psi": 0.0043,
+      "score_psi": 0.0056,
       "score_alert": "green",
       "n_features_amber": 5,
       "n_features_red": 3,
       "feature_alert": "red",
-      "auc_alert": "amber",
+      "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.8686,
-      "auc_drop": 0.0754,
+      "auc": 0.9597,
+      "auc_drop": -0.0064,
+      "gini": 0.9193,
+      "ks": 0.8018,
+      "pr_auc": 0.6768,
+      "brier": 0.03525,
+      "predicted_default_rate_pct": 7.21,
+      "calibration_gap_pct": 0.01,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 33058,
+          "mean_predicted": 0.0114,
+          "mean_actual": 0.0094
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1605,
+          "mean_predicted": 0.1431,
+          "mean_actual": 0.1414
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 847,
+          "mean_predicted": 0.2466,
+          "mean_actual": 0.2656
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 633,
+          "mean_predicted": 0.3487,
+          "mean_actual": 0.4202
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 501,
+          "mean_predicted": 0.4509,
+          "mean_actual": 0.4651
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 538,
+          "mean_predicted": 0.5504,
+          "mean_actual": 0.5613
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 514,
+          "mean_predicted": 0.6476,
+          "mean_actual": 0.6479
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 549,
+          "mean_predicted": 0.7525,
+          "mean_actual": 0.745
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 491,
+          "mean_predicted": 0.8451,
+          "mean_actual": 0.8432
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 87,
+          "mean_predicted": 0.9192,
+          "mean_actual": 0.8621
+        }
+      ],
       "top_drifting": [
         {
           "name": "sba_guaranteed_pct",
@@ -128,15 +284,93 @@
       "period": 1998,
       "n_samples": 36018,
       "default_rate_pct": 7.7,
-      "score_psi": 0.0115,
+      "score_psi": 0.0043,
       "score_alert": "green",
       "n_features_amber": 5,
       "n_features_red": 3,
       "feature_alert": "red",
-      "auc_alert": "amber",
+      "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.7237,
-      "auc_drop": 0.2203,
+      "auc": 0.9528,
+      "auc_drop": 0.0005,
+      "gini": 0.9056,
+      "ks": 0.7754,
+      "pr_auc": 0.6835,
+      "brier": 0.03784,
+      "predicted_default_rate_pct": 7.15,
+      "calibration_gap_pct": -0.56,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 30703,
+          "mean_predicted": 0.0113,
+          "mean_actual": 0.0129
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1536,
+          "mean_predicted": 0.1446,
+          "mean_actual": 0.1517
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 764,
+          "mean_predicted": 0.2482,
+          "mean_actual": 0.2971
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 555,
+          "mean_predicted": 0.347,
+          "mean_actual": 0.3982
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 445,
+          "mean_predicted": 0.4503,
+          "mean_actual": 0.5326
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 485,
+          "mean_predicted": 0.5481,
+          "mean_actual": 0.5856
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 487,
+          "mean_predicted": 0.6494,
+          "mean_actual": 0.6756
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 523,
+          "mean_predicted": 0.7517,
+          "mean_actual": 0.7763
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 417,
+          "mean_predicted": 0.8466,
+          "mean_actual": 0.8345
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 103,
+          "mean_predicted": 0.9218,
+          "mean_actual": 0.9029
+        }
+      ],
       "top_drifting": [
         {
           "name": "sba_guaranteed_pct",
@@ -189,15 +423,93 @@
       "period": 1999,
       "n_samples": 37097,
       "default_rate_pct": 7.67,
-      "score_psi": 0.0148,
+      "score_psi": 0.0069,
       "score_alert": "green",
-      "n_features_amber": 8,
+      "n_features_amber": 7,
       "n_features_red": 4,
       "feature_alert": "red",
-      "auc_alert": "amber",
+      "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.6307,
-      "auc_drop": 0.3133,
+      "auc": 0.9423,
+      "auc_drop": 0.011,
+      "gini": 0.8846,
+      "ks": 0.746,
+      "pr_auc": 0.6504,
+      "brier": 0.03963,
+      "predicted_default_rate_pct": 7.12,
+      "calibration_gap_pct": -0.56,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 31484,
+          "mean_predicted": 0.0121,
+          "mean_actual": 0.0147
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1718,
+          "mean_predicted": 0.1426,
+          "mean_actual": 0.149
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 864,
+          "mean_predicted": 0.2471,
+          "mean_actual": 0.2535
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 589,
+          "mean_predicted": 0.3456,
+          "mean_actual": 0.4075
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 459,
+          "mean_predicted": 0.4473,
+          "mean_actual": 0.5207
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 470,
+          "mean_predicted": 0.5485,
+          "mean_actual": 0.6213
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 516,
+          "mean_predicted": 0.6467,
+          "mean_actual": 0.686
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 502,
+          "mean_predicted": 0.7487,
+          "mean_actual": 0.7291
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 406,
+          "mean_predicted": 0.8455,
+          "mean_actual": 0.8424
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 89,
+          "mean_predicted": 0.923,
+          "mean_actual": 0.8427
+        }
+      ],
       "top_drifting": [
         {
           "name": "sba_guaranteed_pct",
@@ -250,15 +562,93 @@
       "period": 2000,
       "n_samples": 37600,
       "default_rate_pct": 6.31,
-      "score_psi": 0.01,
+      "score_psi": 0.0272,
       "score_alert": "green",
       "n_features_amber": 8,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.6125,
-      "auc_drop": 0.3315,
+      "auc": 0.9285,
+      "auc_drop": 0.0247,
+      "gini": 0.8571,
+      "ks": 0.7109,
+      "pr_auc": 0.5599,
+      "brier": 0.03758,
+      "predicted_default_rate_pct": 7.19,
+      "calibration_gap_pct": 0.89,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 31701,
+          "mean_predicted": 0.0141,
+          "mean_actual": 0.0135
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 2046,
+          "mean_predicted": 0.1429,
+          "mean_actual": 0.0963
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 916,
+          "mean_predicted": 0.2461,
+          "mean_actual": 0.1932
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 590,
+          "mean_predicted": 0.3457,
+          "mean_actual": 0.3051
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 427,
+          "mean_predicted": 0.4482,
+          "mean_actual": 0.4098
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 494,
+          "mean_predicted": 0.5475,
+          "mean_actual": 0.4939
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 476,
+          "mean_predicted": 0.649,
+          "mean_actual": 0.6218
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 463,
+          "mean_predicted": 0.7528,
+          "mean_actual": 0.689
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 411,
+          "mean_predicted": 0.8431,
+          "mean_actual": 0.7129
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 76,
+          "mean_predicted": 0.9234,
+          "mean_actual": 0.8158
+        }
+      ],
       "top_drifting": [
         {
           "name": "sba_guaranteed_pct",
@@ -311,15 +701,93 @@
       "period": 2001,
       "n_samples": 37323,
       "default_rate_pct": 5.85,
-      "score_psi": 0.0096,
+      "score_psi": 0.0359,
       "score_alert": "green",
       "n_features_amber": 9,
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.7694,
-      "auc_drop": 0.1746,
+      "auc": 0.9259,
+      "auc_drop": 0.0273,
+      "gini": 0.8519,
+      "ks": 0.6979,
+      "pr_auc": 0.5318,
+      "brier": 0.03688,
+      "predicted_default_rate_pct": 6.8,
+      "calibration_gap_pct": 0.94,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 31557,
+          "mean_predicted": 0.0145,
+          "mean_actual": 0.0138
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 2245,
+          "mean_predicted": 0.1416,
+          "mean_actual": 0.106
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 929,
+          "mean_predicted": 0.2416,
+          "mean_actual": 0.2024
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 558,
+          "mean_predicted": 0.3449,
+          "mean_actual": 0.2849
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 378,
+          "mean_predicted": 0.448,
+          "mean_actual": 0.328
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 390,
+          "mean_predicted": 0.548,
+          "mean_actual": 0.5487
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 399,
+          "mean_predicted": 0.6496,
+          "mean_actual": 0.5564
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 409,
+          "mean_predicted": 0.749,
+          "mean_actual": 0.6455
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 358,
+          "mean_predicted": 0.8487,
+          "mean_actual": 0.7374
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 100,
+          "mean_predicted": 0.9248,
+          "mean_actual": 0.78
+        }
+      ],
       "top_drifting": [
         {
           "name": "naics_sector",
@@ -372,15 +840,93 @@
       "period": 2002,
       "n_samples": 45184,
       "default_rate_pct": 6.44,
-      "score_psi": 0.0163,
+      "score_psi": 0.0308,
       "score_alert": "green",
       "n_features_amber": 10,
       "n_features_red": 7,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.8944,
-      "auc_drop": 0.0496,
+      "auc": 0.9193,
+      "auc_drop": 0.034,
+      "gini": 0.8385,
+      "ks": 0.6887,
+      "pr_auc": 0.5533,
+      "brier": 0.03999,
+      "predicted_default_rate_pct": 5.76,
+      "calibration_gap_pct": -0.69,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 38924,
+          "mean_predicted": 0.0133,
+          "mean_actual": 0.0192
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 2568,
+          "mean_predicted": 0.1424,
+          "mean_actual": 0.1659
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 1237,
+          "mean_predicted": 0.2452,
+          "mean_actual": 0.2652
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 657,
+          "mean_predicted": 0.3444,
+          "mean_actual": 0.3257
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 382,
+          "mean_predicted": 0.4489,
+          "mean_actual": 0.4476
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 350,
+          "mean_predicted": 0.5493,
+          "mean_actual": 0.58
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 294,
+          "mean_predicted": 0.6509,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 324,
+          "mean_predicted": 0.7517,
+          "mean_actual": 0.7685
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 355,
+          "mean_predicted": 0.8514,
+          "mean_actual": 0.8451
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 93,
+          "mean_predicted": 0.9228,
+          "mean_actual": 0.8387
+        }
+      ],
       "top_drifting": [
         {
           "name": "naics_sector",
@@ -433,15 +979,93 @@
       "period": 2003,
       "n_samples": 59119,
       "default_rate_pct": 7.62,
-      "score_psi": 0.0346,
+      "score_psi": 0.0921,
       "score_alert": "green",
       "n_features_amber": 11,
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.9012,
-      "auc_drop": 0.0428,
+      "auc": 0.9061,
+      "auc_drop": 0.0471,
+      "gini": 0.8123,
+      "ks": 0.6845,
+      "pr_auc": 0.4817,
+      "brier": 0.05295,
+      "predicted_default_rate_pct": 5.62,
+      "calibration_gap_pct": -2.0,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 50014,
+          "mean_predicted": 0.0145,
+          "mean_actual": 0.0272
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 4224,
+          "mean_predicted": 0.1435,
+          "mean_actual": 0.2372
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 2126,
+          "mean_predicted": 0.2449,
+          "mean_actual": 0.3123
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 993,
+          "mean_predicted": 0.3432,
+          "mean_actual": 0.3917
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 515,
+          "mean_predicted": 0.4472,
+          "mean_actual": 0.4447
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 328,
+          "mean_predicted": 0.5495,
+          "mean_actual": 0.5335
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 254,
+          "mean_predicted": 0.6469,
+          "mean_actual": 0.5906
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 242,
+          "mean_predicted": 0.7547,
+          "mean_actual": 0.7025
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 299,
+          "mean_predicted": 0.8526,
+          "mean_actual": 0.8395
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 124,
+          "mean_predicted": 0.9224,
+          "mean_actual": 0.9355
+        }
+      ],
       "top_drifting": [
         {
           "name": "naics_sector",
@@ -494,15 +1118,93 @@
       "period": 2004,
       "n_samples": 71283,
       "default_rate_pct": 9.26,
-      "score_psi": 0.0468,
-      "score_alert": "green",
+      "score_psi": 0.1397,
+      "score_alert": "amber",
       "n_features_amber": 12,
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.8748,
-      "auc_drop": 0.0693,
+      "overall_alert": "amber",
+      "auc": 0.8843,
+      "auc_drop": 0.069,
+      "gini": 0.7686,
+      "ks": 0.6541,
+      "pr_auc": 0.4185,
+      "brier": 0.06872,
+      "predicted_default_rate_pct": 6.22,
+      "calibration_gap_pct": -3.04,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 58486,
+          "mean_predicted": 0.0158,
+          "mean_actual": 0.0361
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 5991,
+          "mean_predicted": 0.144,
+          "mean_actual": 0.2737
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 2930,
+          "mean_predicted": 0.2441,
+          "mean_actual": 0.3481
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 1595,
+          "mean_predicted": 0.3444,
+          "mean_actual": 0.4201
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 788,
+          "mean_predicted": 0.4458,
+          "mean_actual": 0.4543
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 466,
+          "mean_predicted": 0.5449,
+          "mean_actual": 0.4077
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 375,
+          "mean_predicted": 0.6501,
+          "mean_actual": 0.4987
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 263,
+          "mean_predicted": 0.7492,
+          "mean_actual": 0.4791
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 268,
+          "mean_predicted": 0.8525,
+          "mean_actual": 0.7015
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 121,
+          "mean_predicted": 0.9207,
+          "mean_actual": 0.9174
+        }
+      ],
       "top_drifting": [
         {
           "name": "naics_sector",
@@ -555,15 +1257,93 @@
       "period": 2005,
       "n_samples": 84436,
       "default_rate_pct": 13.19,
-      "score_psi": 0.1231,
-      "score_alert": "amber",
+      "score_psi": 0.2582,
+      "score_alert": "red",
       "n_features_amber": 12,
       "n_features_red": 10,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "amber",
-      "auc": 0.8241,
-      "auc_drop": 0.12,
+      "overall_alert": "red",
+      "auc": 0.835,
+      "auc_drop": 0.1183,
+      "gini": 0.67,
+      "ks": 0.6016,
+      "pr_auc": 0.3622,
+      "brier": 0.10706,
+      "predicted_default_rate_pct": 10.3,
+      "calibration_gap_pct": -2.89,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 61455,
+          "mean_predicted": 0.017,
+          "mean_actual": 0.0522
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 8354,
+          "mean_predicted": 0.1455,
+          "mean_actual": 0.3462
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4844,
+          "mean_predicted": 0.2451,
+          "mean_actual": 0.3654
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3015,
+          "mean_predicted": 0.3468,
+          "mean_actual": 0.332
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2035,
+          "mean_predicted": 0.4482,
+          "mean_actual": 0.286
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 1520,
+          "mean_predicted": 0.5491,
+          "mean_actual": 0.2375
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1075,
+          "mean_predicted": 0.6451,
+          "mean_actual": 0.2763
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 894,
+          "mean_predicted": 0.7512,
+          "mean_actual": 0.3266
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 808,
+          "mean_predicted": 0.8511,
+          "mean_actual": 0.5173
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 436,
+          "mean_predicted": 0.9223,
+          "mean_actual": 0.7294
+        }
+      ],
       "top_drifting": [
         {
           "name": "JobsSupported",
@@ -616,15 +1396,93 @@
       "period": 2006,
       "n_samples": 86570,
       "default_rate_pct": 22.28,
-      "score_psi": 0.3441,
+      "score_psi": 0.5482,
       "score_alert": "red",
-      "n_features_amber": 14,
+      "n_features_amber": 12,
       "n_features_red": 11,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7828,
-      "auc_drop": 0.1612,
+      "auc": 0.7902,
+      "auc_drop": 0.1631,
+      "gini": 0.5804,
+      "ks": 0.5284,
+      "pr_auc": 0.4499,
+      "brier": 0.16713,
+      "predicted_default_rate_pct": 15.7,
+      "calibration_gap_pct": -6.57,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 53501,
+          "mean_predicted": 0.0193,
+          "mean_actual": 0.0921
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 9370,
+          "mean_predicted": 0.1458,
+          "mean_actual": 0.4683
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 6334,
+          "mean_predicted": 0.2473,
+          "mean_actual": 0.4962
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 4463,
+          "mean_predicted": 0.3486,
+          "mean_actual": 0.3986
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3677,
+          "mean_predicted": 0.4504,
+          "mean_actual": 0.3239
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3092,
+          "mean_predicted": 0.5492,
+          "mean_actual": 0.2655
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1964,
+          "mean_predicted": 0.6444,
+          "mean_actual": 0.3371
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1568,
+          "mean_predicted": 0.7489,
+          "mean_actual": 0.412
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1712,
+          "mean_predicted": 0.8502,
+          "mean_actual": 0.6127
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 889,
+          "mean_predicted": 0.9261,
+          "mean_actual": 0.7627
+        }
+      ],
       "top_drifting": [
         {
           "name": "JobsSupported",
@@ -677,15 +1535,93 @@
       "period": 2007,
       "n_samples": 88270,
       "default_rate_pct": 27.54,
-      "score_psi": 0.5647,
+      "score_psi": 0.7925,
       "score_alert": "red",
       "n_features_amber": 12,
       "n_features_red": 11,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7357,
-      "auc_drop": 0.2084,
+      "auc": 0.7507,
+      "auc_drop": 0.2026,
+      "gini": 0.5014,
+      "ks": 0.4675,
+      "pr_auc": 0.4751,
+      "brier": 0.20338,
+      "predicted_default_rate_pct": 19.86,
+      "calibration_gap_pct": -7.68,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 47832,
+          "mean_predicted": 0.0211,
+          "mean_actual": 0.1232
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 10051,
+          "mean_predicted": 0.1461,
+          "mean_actual": 0.5095
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 7373,
+          "mean_predicted": 0.2472,
+          "mean_actual": 0.536
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 5104,
+          "mean_predicted": 0.3483,
+          "mean_actual": 0.4134
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 4530,
+          "mean_predicted": 0.4509,
+          "mean_actual": 0.3135
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4103,
+          "mean_predicted": 0.5498,
+          "mean_actual": 0.2759
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2976,
+          "mean_predicted": 0.6446,
+          "mean_actual": 0.3518
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 2336,
+          "mean_predicted": 0.7523,
+          "mean_actual": 0.4563
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 2570,
+          "mean_predicted": 0.8514,
+          "mean_actual": 0.5883
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 1395,
+          "mean_predicted": 0.9274,
+          "mean_actual": 0.7599
+        }
+      ],
       "top_drifting": [
         {
           "name": "JobsSupported",
@@ -738,15 +1674,93 @@
       "period": 2008,
       "n_samples": 61636,
       "default_rate_pct": 21.25,
-      "score_psi": 0.5468,
+      "score_psi": 0.723,
       "score_alert": "red",
       "n_features_amber": 12,
       "n_features_red": 11,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7185,
-      "auc_drop": 0.2255,
+      "auc": 0.7331,
+      "auc_drop": 0.2202,
+      "gini": 0.4661,
+      "ks": 0.4221,
+      "pr_auc": 0.3988,
+      "brier": 0.179,
+      "predicted_default_rate_pct": 20.53,
+      "calibration_gap_pct": -0.71,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 33695,
+          "mean_predicted": 0.021,
+          "mean_actual": 0.1008
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 6322,
+          "mean_predicted": 0.1453,
+          "mean_actual": 0.4038
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4496,
+          "mean_predicted": 0.2477,
+          "mean_actual": 0.413
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3409,
+          "mean_predicted": 0.3488,
+          "mean_actual": 0.2889
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3534,
+          "mean_predicted": 0.4507,
+          "mean_actual": 0.1995
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3180,
+          "mean_predicted": 0.55,
+          "mean_actual": 0.1824
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2276,
+          "mean_predicted": 0.6443,
+          "mean_actual": 0.2522
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1803,
+          "mean_predicted": 0.7518,
+          "mean_actual": 0.3771
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1880,
+          "mean_predicted": 0.8496,
+          "mean_actual": 0.5441
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 1041,
+          "mean_predicted": 0.927,
+          "mean_actual": 0.7137
+        }
+      ],
       "top_drifting": [
         {
           "name": "JobsSupported",
@@ -799,15 +1813,93 @@
       "period": 2009,
       "n_samples": 36636,
       "default_rate_pct": 8.39,
-      "score_psi": 0.6867,
+      "score_psi": 0.8769,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 13,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.6187,
-      "auc_drop": 0.3254,
+      "auc": 0.645,
+      "auc_drop": 0.3083,
+      "gini": 0.29,
+      "ks": 0.27,
+      "pr_auc": 0.1419,
+      "brier": 0.13843,
+      "predicted_default_rate_pct": 20.99,
+      "calibration_gap_pct": 12.61,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 18853,
+          "mean_predicted": 0.0246,
+          "mean_actual": 0.0564
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 4221,
+          "mean_predicted": 0.1455,
+          "mean_actual": 0.1222
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 2785,
+          "mean_predicted": 0.2478,
+          "mean_actual": 0.1228
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2443,
+          "mean_predicted": 0.3501,
+          "mean_actual": 0.0892
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2419,
+          "mean_predicted": 0.451,
+          "mean_actual": 0.0595
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 2207,
+          "mean_predicted": 0.5514,
+          "mean_actual": 0.0739
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1463,
+          "mean_predicted": 0.6465,
+          "mean_actual": 0.1066
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1115,
+          "mean_predicted": 0.7499,
+          "mean_actual": 0.1713
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 841,
+          "mean_predicted": 0.8453,
+          "mean_actual": 0.2212
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 289,
+          "mean_predicted": 0.9239,
+          "mean_actual": 0.3183
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -860,15 +1952,93 @@
       "period": 2010,
       "n_samples": 39913,
       "default_rate_pct": 4.9,
-      "score_psi": 0.9421,
+      "score_psi": 1.1975,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 13,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.5987,
-      "auc_drop": 0.3453,
+      "auc": 0.6296,
+      "auc_drop": 0.3237,
+      "gini": 0.2592,
+      "ks": 0.1869,
+      "pr_auc": 0.0949,
+      "brier": 0.13403,
+      "predicted_default_rate_pct": 23.62,
+      "calibration_gap_pct": 18.72,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 18365,
+          "mean_predicted": 0.0288,
+          "mean_actual": 0.0344
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 4966,
+          "mean_predicted": 0.1443,
+          "mean_actual": 0.052
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3050,
+          "mean_predicted": 0.2482,
+          "mean_actual": 0.062
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2762,
+          "mean_predicted": 0.3511,
+          "mean_actual": 0.0398
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3100,
+          "mean_predicted": 0.4515,
+          "mean_actual": 0.0323
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3150,
+          "mean_predicted": 0.5512,
+          "mean_actual": 0.0533
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2028,
+          "mean_predicted": 0.6448,
+          "mean_actual": 0.0641
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1274,
+          "mean_predicted": 0.7487,
+          "mean_actual": 0.1146
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 906,
+          "mean_predicted": 0.8464,
+          "mean_actual": 0.1755
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 312,
+          "mean_predicted": 0.9279,
+          "mean_actual": 0.1987
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -921,15 +2091,93 @@
       "period": 2011,
       "n_samples": 45628,
       "default_rate_pct": 3.64,
-      "score_psi": 0.9992,
+      "score_psi": 1.3959,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 13,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.6799,
-      "auc_drop": 0.2642,
+      "auc": 0.7097,
+      "auc_drop": 0.2435,
+      "gini": 0.4195,
+      "ks": 0.2925,
+      "pr_auc": 0.1088,
+      "brier": 0.12789,
+      "predicted_default_rate_pct": 24.49,
+      "calibration_gap_pct": 20.85,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 20327,
+          "mean_predicted": 0.0317,
+          "mean_actual": 0.0145
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 5751,
+          "mean_predicted": 0.1442,
+          "mean_actual": 0.0344
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3374,
+          "mean_predicted": 0.2488,
+          "mean_actual": 0.0471
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3287,
+          "mean_predicted": 0.35,
+          "mean_actual": 0.0395
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3707,
+          "mean_predicted": 0.4513,
+          "mean_actual": 0.0402
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3789,
+          "mean_predicted": 0.5513,
+          "mean_actual": 0.0428
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2465,
+          "mean_predicted": 0.6434,
+          "mean_actual": 0.0568
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1476,
+          "mean_predicted": 0.7485,
+          "mean_actual": 0.1016
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1063,
+          "mean_predicted": 0.8464,
+          "mean_actual": 0.175
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 389,
+          "mean_predicted": 0.9271,
+          "mean_actual": 0.2416
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -982,15 +2230,93 @@
       "period": 2012,
       "n_samples": 38889,
       "default_rate_pct": 3.28,
-      "score_psi": 1.1053,
+      "score_psi": 1.657,
       "score_alert": "red",
-      "n_features_amber": 16,
+      "n_features_amber": 15,
       "n_features_red": 12,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7147,
-      "auc_drop": 0.2294,
+      "auc": 0.7554,
+      "auc_drop": 0.1979,
+      "gini": 0.5108,
+      "ks": 0.3443,
+      "pr_auc": 0.1195,
+      "brier": 0.13425,
+      "predicted_default_rate_pct": 26.3,
+      "calibration_gap_pct": 23.03,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 16202,
+          "mean_predicted": 0.0342,
+          "mean_actual": 0.0081
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 4736,
+          "mean_predicted": 0.1436,
+          "mean_actual": 0.03
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3001,
+          "mean_predicted": 0.2487,
+          "mean_actual": 0.0303
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2906,
+          "mean_predicted": 0.3511,
+          "mean_actual": 0.0351
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3372,
+          "mean_predicted": 0.4517,
+          "mean_actual": 0.0344
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3637,
+          "mean_predicted": 0.5503,
+          "mean_actual": 0.0305
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2212,
+          "mean_predicted": 0.6436,
+          "mean_actual": 0.0683
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1400,
+          "mean_predicted": 0.7482,
+          "mean_actual": 0.1164
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1080,
+          "mean_predicted": 0.847,
+          "mean_actual": 0.1611
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 343,
+          "mean_predicted": 0.9256,
+          "mean_actual": 0.2682
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1043,15 +2369,93 @@
       "period": 2013,
       "n_samples": 40416,
       "default_rate_pct": 3.07,
-      "score_psi": 1.0258,
+      "score_psi": 1.6502,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 12,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.728,
-      "auc_drop": 0.216,
+      "auc": 0.7581,
+      "auc_drop": 0.1952,
+      "gini": 0.5161,
+      "ks": 0.3531,
+      "pr_auc": 0.1163,
+      "brier": 0.12879,
+      "predicted_default_rate_pct": 25.66,
+      "calibration_gap_pct": 22.59,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 16917,
+          "mean_predicted": 0.0347,
+          "mean_actual": 0.0081
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 5195,
+          "mean_predicted": 0.1453,
+          "mean_actual": 0.0235
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3318,
+          "mean_predicted": 0.2497,
+          "mean_actual": 0.0344
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3149,
+          "mean_predicted": 0.351,
+          "mean_actual": 0.0308
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3314,
+          "mean_predicted": 0.45,
+          "mean_actual": 0.0287
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3668,
+          "mean_predicted": 0.5505,
+          "mean_actual": 0.0324
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2092,
+          "mean_predicted": 0.644,
+          "mean_actual": 0.0617
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1355,
+          "mean_predicted": 0.7504,
+          "mean_actual": 0.121
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1035,
+          "mean_predicted": 0.8463,
+          "mean_actual": 0.1749
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 373,
+          "mean_predicted": 0.925,
+          "mean_actual": 0.2225
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1104,15 +2508,93 @@
       "period": 2014,
       "n_samples": 45962,
       "default_rate_pct": 3.51,
-      "score_psi": 1.0756,
+      "score_psi": 1.6435,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 13,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.718,
-      "auc_drop": 0.2261,
+      "auc": 0.7477,
+      "auc_drop": 0.2056,
+      "gini": 0.4953,
+      "ks": 0.3478,
+      "pr_auc": 0.1421,
+      "brier": 0.13508,
+      "predicted_default_rate_pct": 26.65,
+      "calibration_gap_pct": 23.14,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 18277,
+          "mean_predicted": 0.0319,
+          "mean_actual": 0.0098
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 5806,
+          "mean_predicted": 0.1482,
+          "mean_actual": 0.0327
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3775,
+          "mean_predicted": 0.2508,
+          "mean_actual": 0.0389
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3867,
+          "mean_predicted": 0.3497,
+          "mean_actual": 0.0305
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 4095,
+          "mean_predicted": 0.4504,
+          "mean_actual": 0.0293
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4375,
+          "mean_predicted": 0.5505,
+          "mean_actual": 0.0263
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2522,
+          "mean_predicted": 0.6442,
+          "mean_actual": 0.0642
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1557,
+          "mean_predicted": 0.7486,
+          "mean_actual": 0.124
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1245,
+          "mean_predicted": 0.8467,
+          "mean_actual": 0.2104
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 443,
+          "mean_predicted": 0.9245,
+          "mean_actual": 0.2844
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1165,15 +2647,93 @@
       "period": 2015,
       "n_samples": 55421,
       "default_rate_pct": 3.85,
-      "score_psi": 1.0404,
+      "score_psi": 1.647,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 15,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.716,
-      "auc_drop": 0.2281,
+      "auc": 0.7426,
+      "auc_drop": 0.2107,
+      "gini": 0.4852,
+      "ks": 0.3168,
+      "pr_auc": 0.1414,
+      "brier": 0.13163,
+      "predicted_default_rate_pct": 26.02,
+      "calibration_gap_pct": 22.17,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 22554,
+          "mean_predicted": 0.0318,
+          "mean_actual": 0.0116
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 7085,
+          "mean_predicted": 0.1477,
+          "mean_actual": 0.0339
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4456,
+          "mean_predicted": 0.251,
+          "mean_actual": 0.0438
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 4559,
+          "mean_predicted": 0.3494,
+          "mean_actual": 0.0364
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 4940,
+          "mean_predicted": 0.4501,
+          "mean_actual": 0.0399
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 5306,
+          "mean_predicted": 0.5492,
+          "mean_actual": 0.0343
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2869,
+          "mean_predicted": 0.6449,
+          "mean_actual": 0.069
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1773,
+          "mean_predicted": 0.7488,
+          "mean_actual": 0.1393
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1391,
+          "mean_predicted": 0.8469,
+          "mean_actual": 0.2135
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 488,
+          "mean_predicted": 0.9257,
+          "mean_actual": 0.3053
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1226,15 +2786,93 @@
       "period": 2016,
       "n_samples": 56789,
       "default_rate_pct": 3.86,
-      "score_psi": 0.8979,
+      "score_psi": 1.5762,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 15,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7281,
-      "auc_drop": 0.216,
+      "auc": 0.7556,
+      "auc_drop": 0.1977,
+      "gini": 0.5111,
+      "ks": 0.3478,
+      "pr_auc": 0.1532,
+      "brier": 0.12305,
+      "predicted_default_rate_pct": 24.49,
+      "calibration_gap_pct": 20.63,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 24989,
+          "mean_predicted": 0.0316,
+          "mean_actual": 0.0108
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 7337,
+          "mean_predicted": 0.1475,
+          "mean_actual": 0.0335
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4223,
+          "mean_predicted": 0.2494,
+          "mean_actual": 0.049
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 4266,
+          "mean_predicted": 0.3504,
+          "mean_actual": 0.0415
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 4828,
+          "mean_predicted": 0.4506,
+          "mean_actual": 0.0427
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4901,
+          "mean_predicted": 0.5506,
+          "mean_actual": 0.0331
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2679,
+          "mean_predicted": 0.6442,
+          "mean_actual": 0.0717
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1676,
+          "mean_predicted": 0.7474,
+          "mean_actual": 0.1486
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1404,
+          "mean_predicted": 0.8454,
+          "mean_actual": 0.2258
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 486,
+          "mean_predicted": 0.9254,
+          "mean_actual": 0.3416
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1287,15 +2925,93 @@
       "period": 2017,
       "n_samples": 56079,
       "default_rate_pct": 4.3,
-      "score_psi": 0.7854,
+      "score_psi": 1.4415,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 14,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7378,
-      "auc_drop": 0.2062,
+      "auc": 0.7691,
+      "auc_drop": 0.1842,
+      "gini": 0.5382,
+      "ks": 0.4063,
+      "pr_auc": 0.1461,
+      "brier": 0.1127,
+      "predicted_default_rate_pct": 22.6,
+      "calibration_gap_pct": 18.3,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 27404,
+          "mean_predicted": 0.0347,
+          "mean_actual": 0.0119
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 6933,
+          "mean_predicted": 0.1439,
+          "mean_actual": 0.0325
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3764,
+          "mean_predicted": 0.2485,
+          "mean_actual": 0.0518
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3770,
+          "mean_predicted": 0.352,
+          "mean_actual": 0.0544
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 4119,
+          "mean_predicted": 0.4499,
+          "mean_actual": 0.059
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4465,
+          "mean_predicted": 0.5499,
+          "mean_actual": 0.0585
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2419,
+          "mean_predicted": 0.6443,
+          "mean_actual": 0.1162
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1573,
+          "mean_predicted": 0.7506,
+          "mean_actual": 0.2022
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1223,
+          "mean_predicted": 0.846,
+          "mean_actual": 0.2118
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 409,
+          "mean_predicted": 0.9265,
+          "mean_actual": 0.2469
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1348,15 +3064,93 @@
       "period": 2018,
       "n_samples": 54195,
       "default_rate_pct": 4.65,
-      "score_psi": 0.6658,
+      "score_psi": 1.3669,
       "score_alert": "red",
       "n_features_amber": 15,
       "n_features_red": 14,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
-      "auc": 0.7597,
-      "auc_drop": 0.1843,
+      "auc": 0.7635,
+      "auc_drop": 0.1898,
+      "gini": 0.527,
+      "ks": 0.3797,
+      "pr_auc": 0.1584,
+      "brier": 0.09877,
+      "predicted_default_rate_pct": 20.12,
+      "calibration_gap_pct": 15.47,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 28296,
+          "mean_predicted": 0.0353,
+          "mean_actual": 0.0156
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 6938,
+          "mean_predicted": 0.1426,
+          "mean_actual": 0.0424
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4135,
+          "mean_predicted": 0.2494,
+          "mean_actual": 0.0486
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3844,
+          "mean_predicted": 0.3492,
+          "mean_actual": 0.052
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 3411,
+          "mean_predicted": 0.4492,
+          "mean_actual": 0.061
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 3104,
+          "mean_predicted": 0.5475,
+          "mean_actual": 0.0796
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1868,
+          "mean_predicted": 0.6459,
+          "mean_actual": 0.1804
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1280,
+          "mean_predicted": 0.7498,
+          "mean_actual": 0.2148
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 943,
+          "mean_predicted": 0.8471,
+          "mean_actual": 0.2259
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 376,
+          "mean_predicted": 0.9253,
+          "mean_actual": 0.2793
+        }
+      ],
       "top_drifting": [
         {
           "name": "interest_rate_missing",
@@ -1407,8 +3201,8 @@
     }
   ],
   "alert_summary": {
-    "green": 9,
+    "green": 8,
     "amber": 1,
-    "red": 13
+    "red": 14
   }
 }

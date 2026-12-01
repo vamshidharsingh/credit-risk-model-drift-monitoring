@@ -772,12 +772,75 @@ def champion_label(name: str) -> str:
     return "Original baseline"
 
 
+CALIBRATION_CAPTION = (
+    "Two different questions. AUC asks whether the model puts riskier borrowers "
+    "above safer ones. Calibration asks whether a predicted 5% actually defaults "
+    "5% of the time. A model can keep its ranking and still have its probabilities "
+    "drift badly, and a lender that prices or provisions off those numbers cares "
+    "about both."
+)
+
+
+def render_calibration_chart(period_list, x_title="Fiscal Year", period_prefix="FY"):
+    """Predicted against actual default rate, period by period."""
+    pts = [p for p in period_list if p.get("predicted_default_rate_pct") is not None]
+    if not pts:
+        return
+
+    x = [p["period"] for p in pts]
+    predicted = [p["predicted_default_rate_pct"] for p in pts]
+    actual = [p["default_rate_pct"] for p in pts]
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=x, y=actual, mode="lines+markers", name="Actual default rate",
+        line=dict(color=INK, width=3),
+        marker=dict(size=7, line=dict(width=1, color="white")),
+        hovertemplate="%{x}<br>Actual: %{y:.2f}%<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=x, y=predicted, mode="lines+markers", name="Predicted by the model",
+        # A clearly different hue, not just a different dash: at this size two
+        # near-navy lines are indistinguishable.
+        line=dict(color=CHART_PALETTE["challenger"], width=2.5, dash="dash"),
+        marker=dict(size=6),
+        hovertemplate="%{x}<br>Predicted: %{y:.2f}%<extra></extra>",
+    ))
+    fig.update_layout(
+        xaxis_title=x_title,
+        yaxis_title="Default Rate (%)",
+        legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5),
+    )
+    add_event_annotations(fig)
+    fig.update_layout(margin_b=120)
+    make_plotly_chart(fig, 420, title="Predicted vs Actual Default Rate")
+
+    gaps = [p["predicted_default_rate_pct"] - p["default_rate_pct"] for p in pts]
+    worst = max(pts, key=lambda p: abs(
+        p["predicted_default_rate_pct"] - p["default_rate_pct"]))
+    worst_gap = worst["predicted_default_rate_pct"] - worst["default_rate_pct"]
+    direction = "overstating" if worst_gap > 0 else "understating"
+    st.markdown(
+        f'<div class="chart-note">The dashed line is what the model expected, the '
+        f'solid line is what happened. Above the solid line it is overstating risk, '
+        f'below it understating. The widest gap is {abs(worst_gap):.2f} points at '
+        f'{period_prefix}{worst["period"]}, where it predicted '
+        f'{worst["predicted_default_rate_pct"]:.1f}% against an actual '
+        f'{worst["default_rate_pct"]:.1f}% — {direction} risk by a wide margin while '
+        f'its AUC that period was still {worst["auc"]:.4f}. Mean gap across the window '
+        f'is {sum(gaps)/len(gaps):+.2f} points.</div>',
+        unsafe_allow_html=True,
+    )
+
+
 PERIOD_DETAIL_CAPTION = (
-    "One row per period. The alert comes from the Score PSI column alone. "
-    "Features drifted counts the inputs whose PSI passed 0.25, and AUC drop is "
-    "how far below the reference year the model scored. Both are shown for "
-    "context, to say why a period looks the way it does, and neither one "
-    "changes the alert."
+    "One row per period. The alert comes from the Score PSI column alone; "
+    "features drifted and AUC drop are shown for context and do not change it. "
+    "Gini is 2 x AUC - 1 and KS is the widest gap between the score "
+    "distributions of defaulters and non-defaulters, both measures of how well "
+    "the model separates the two. Brier is the mean squared error of its "
+    "probabilities, where lower is better. Predicted against Default Rate shows "
+    "whether those probabilities are set at the right level."
 )
 
 
@@ -792,15 +855,20 @@ def render_period_detail(
             row.update(extra(p))
         auc = p.get("auc")
         drop = p.get("auc_drop")
+        pred = p.get("predicted_default_rate_pct")
         row.update({
             count_label: f"{p['n_samples']:,}",
             "Default Rate": f"{p['default_rate_pct']:.1f}%",
+            "Predicted": f"{pred:.1f}%" if pred is not None else "N/A",
             "Score PSI": f"{p['score_psi']:.4f}",
             "Alert": p["overall_alert"].upper(),
             "Features Drifted": p.get("n_features_red", 0),
             "AUC": f"{auc:.4f}" if auc is not None else "N/A",
             # Unsigned: a leading "+" on a column named Drop reads as an increase.
             "AUC Drop": f"{drop:.4f}" if drop is not None else "N/A",
+            "Gini": f"{p['gini']:.4f}" if p.get("gini") is not None else "N/A",
+            "KS": f"{p['ks']:.4f}" if p.get("ks") is not None else "N/A",
+            "Brier": f"{p['brier']:.5f}" if p.get("brier") is not None else "N/A",
         })
         rows.append(row)
     st.dataframe(rows, use_container_width=True, hide_index=True)
@@ -872,14 +940,6 @@ tab_idx = 0
 with tabs[tab_idx]:
     tab_idx += 1
     if has_sba:
-        st.markdown(
-            '<div class="hero-header">'
-            '<div class="hero-title">SBA 7(a) Loan Portfolio Drift Monitoring</div>'
-            '<div class="hero-subtitle">Monitoring FY1996 to FY2018 against FY1991 to 1995 baseline · 1.5M loans · 31 year span</div>'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-
         n_periods = len(periods)
         n_red = sum(1 for p in periods if p["overall_alert"] == "red")
         n_amber = sum(1 for p in periods if p["overall_alert"] == "amber")
@@ -888,6 +948,17 @@ with tabs[tab_idx]:
         avg_def_rate = np.mean([p["default_rate_pct"] for p in periods])
         baseline_auc = periods[0]["auc"] if periods else 0
         latest_auc = periods[-1]["auc"] if periods else 0
+
+        st.markdown(
+            '<div class="hero-header">'
+            '<div class="hero-title">SBA 7(a) Loan Portfolio Drift Monitoring</div>'
+            '<div class="hero-subtitle">'
+            f"FY{periods[0]['period']} to FY{periods[-1]['period']} monitored against "
+            f"the FY1991 to 1995 baseline · {total_loans:,} loans scored across these "
+            f"{n_periods} years · drawn from FY1991 to FY2021"
+            "</div></div>",
+            unsafe_allow_html=True,
+        )
 
         c1, c2, c3 = st.columns(3)
         with c1:
@@ -1040,7 +1111,13 @@ with tabs[tab_idx]:
                 "Feature PSI Heatmap",
             )
 
-        section_header("Baseline Model AUC Over Time", "", "AUC degradation of the original FY1991 to 1995 baseline model")
+        section_header(
+            "Baseline Model AUC Over Time", "",
+            f"How the original FY1991 to 1995 model holds up. The dashed line is its "
+            f"AUC on FY{periods[0]['period']}, the first year it had never seen, so "
+            f"every drop is measured against performance at deployment rather than "
+            f"against its own training years.",
+        )
 
         aucs = [p["auc"] for p in periods]
         fig_auc_base = go.Figure()
@@ -1054,9 +1131,11 @@ with tabs[tab_idx]:
             hovertemplate="FY%{x}<br>AUC: %{y:.4f}<extra></extra>",
         ))
         fig_auc_base.add_hline(
-            y=0.9440,
+            y=baseline_auc,
             line=dict(color=CHART_PALETTE["reference"], width=1.5, dash="dash"),
-            annotation_text="Reference AUC (0.944)",
+            annotation_text=(
+                f"AUC at deployment, FY{periods[0]['period']} ({baseline_auc:.3f})"
+            ),
             annotation_position="top left",
         )
         fig_auc_base.update_layout(
@@ -1066,6 +1145,9 @@ with tabs[tab_idx]:
         )
         add_event_annotations(fig_auc_base)
         make_plotly_chart(fig_auc_base, 400, title="Baseline Model AUC Degradation")
+
+        section_header("Calibration Over Time", "", CALIBRATION_CAPTION)
+        render_calibration_chart(periods, x_title="Fiscal Year")
 
         section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
         render_period_detail(periods, period_label="Fiscal Year")
@@ -1177,18 +1259,21 @@ if has_freddie:
         fm_strats = {s["name"]: s for s in freddie_strategy_data["strategies"]}
         fm_comparison = freddie_strategy_data.get("comparison", {})
 
+        fm_n_periods = len(fm_periods)
+        fm_total_loans_header = sum(p["n_samples"] for p in fm_periods)
+
         st.markdown(
             '<div class="hero-header">'
             '<div class="hero-title">Freddie Mac SFLLD Mortgage Drift Monitoring</div>'
             '<div class="hero-subtitle">'
-            f"Monitoring {fm_periods[0]['period']} to {fm_periods[-1]['period']} · "
-            "24-month outcome window · 90+ DPD default · 1.25M sample loans"
+            f"{fm_periods[0]['period']} to {fm_periods[-1]['period']} monitored · "
+            f"{fm_total_loans_header:,} loans scored across these {fm_n_periods} "
+            "vintages · 24-month outcome window · default is 90+ days past due"
             "</div></div>",
             unsafe_allow_html=True,
         )
 
         # KPI row
-        fm_n_periods = len(fm_periods)
         fm_n_green = sum(1 for p in fm_periods if p["overall_alert"] == "green")
         fm_n_amber = sum(1 for p in fm_periods if p["overall_alert"] == "amber")
         fm_n_red = sum(1 for p in fm_periods if p["overall_alert"] == "red")
@@ -1303,6 +1388,9 @@ if has_freddie:
                 "Feature PSI Heatmap",
             )
 
+        section_header("Calibration Over Time", "", CALIBRATION_CAPTION)
+        render_calibration_chart(fm_periods, x_title="Origination Year", period_prefix="")
+
         section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
         render_period_detail(fm_periods, period_label="Origination Year")
 
@@ -1346,7 +1434,10 @@ if has_uci:
         with c1:
             kpi_card("Total Clients", f"{n_uci:,}")
         with c2:
-            kpi_card("Baseline AUC", f"{base_auc:.4f}", f"{cv_auc:.4f} cross-validated", "neutral", accent="green")
+            kpi_card(
+                "Baseline AUC", f"{base_auc:.4f}", "5-fold cross-validated",
+                "neutral", accent="green",
+            )
         with c3:
             kpi_card("Worst AUC", f"{worst_auc:.4f}", f"{worst_auc - base_auc:+.4f}", "negative", accent="red")
 
@@ -1424,7 +1515,7 @@ if has_uci:
         fig_uci_auc.add_hline(
             y=base_auc,
             line=dict(color=CHART_PALETTE["reference"], width=1.5, dash="dash"),
-            annotation_text=f"Reference AUC ({base_auc:.3f})",
+            annotation_text=f"Cross-validated baseline AUC ({base_auc:.3f})",
             annotation_position="top left",
         )
         fig_uci_auc.update_layout(
@@ -1454,6 +1545,9 @@ if has_uci:
                 lambda p: f"P{p['period']}", "Simulated Period",
                 "Feature PSI Heatmap",
             )
+
+        section_header("Calibration Over Time", "", CALIBRATION_CAPTION)
+        render_calibration_chart(uci_periods, x_title="Simulated Period", period_prefix="P")
 
         section_header("Period Detail", "", PERIOD_DETAIL_CAPTION)
         render_period_detail(
@@ -1542,11 +1636,15 @@ dashboard always means the same thing:
     st.markdown('<div class="about-block">', unsafe_allow_html=True)
     st.markdown("""#### Datasets
 
-| Dataset | Records | Time Span | Outcome Window | Use |
-|---------|---------|-----------|----------------|-----|
-| **SBA 7(a) FOIA** | ~1.5M | FY1991 to 2021 | 5 years | Primary: real world drift replay |
-| **Freddie Mac SFLLD** | 1.25M | 1999 to 2023 | 24 months | Mortgage drift replay |
-| **UCI Credit Card** | 30,000 | Single snapshot | N/A | Benchmark: synthetic drift test |
+| Dataset | Records | Scored in monitoring | Time Span | Outcome Window | Use |
+|---------|---------|----------------------|-----------|----------------|-----|
+| **SBA 7(a) FOIA** | 1,667,271 in usable years, 1,461,925 labelled | 1,193,031 | FY1991 to 2021 | 5 years | Primary: real world drift replay |
+| **Freddie Mac SFLLD** | 1,250,000 (50,000 per vintage) | 850,000 | 1999 to 2023 | 24 months | Mortgage drift replay |
+| **UCI Credit Card** | 30,000 | 12,000 across 20 periods | Single snapshot | N/A | Benchmark: synthetic drift test |
+
+Records counts every loan in the usable years. Scored in monitoring counts the
+ones the replay actually graded, which excludes the reference years the model
+trained on and the final evaluation years held back to the end.
 """)
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -1560,20 +1658,22 @@ with 50,000 sample loans per vintage year. A loan counts as defaulted if it goes
 within 24 months of origination.
 
 Default rates reached 6.2% for 2007 vintages during the financial crisis and 4.6%
-for 2019 vintages, and AUC slid from 0.809 in 2004 to 0.680 in 2019.
+for 2019 vintages, and AUC slid from 0.8054 in 2004 to 0.6819 in 2019.
 
-Despite that, score drift never leaves the green band: PSI runs from 0.005 to a
-peak of 0.058, so all 17 monitoring periods are green. The model keeps ordering
-borrowers in much the same way even as the population changes, so the shape of its
-output hardly moves. Because the drift trigger only fires on a red alert, it never
-fires here, and that policy returns exactly the same numbers as never retraining.
-A fixed yearly schedule, which ignores the alert, lifted the final evaluation AUC
-from 0.753 to 0.770.
+Score drift stays green from 2004 to 2008, turns red in 2009 and peaks at 1.4482
+on 2020 vintages. The alert mix is 5 green, 1 amber, 11 red.
 
-This is the clearest limitation in the project and it is kept visible on purpose.
-Watching the model's output alone would have reported nothing wrong on this book
-for seventeen years. Watching the features would have shown the drift from the
-start.
+This dataset reaches the same conclusion about retraining policy as SBA does, by
+a different route. Triggering on alerts made 11 retrain attempts against the
+yearly schedule's 14, promoted 8 against 9, and finished on the same champion
+model with the same 0.7777 on the untouched 2021 to 2023 years, against 0.7654
+for never retraining. Two real datasets with very different drift agreeing is
+what makes the recommendation worth stating.
+
+Retraining is worth less here than on SBA, 0.0123 of AUC rather than 0.17. The
+24-month outcome window means a model is only two years stale when it retrains,
+against six years for SBA, and the mortgage book had no equivalent of SBA's
+FY2009 reporting change.
 """)
         st.markdown("</div>", unsafe_allow_html=True)
 

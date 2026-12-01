@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -97,11 +97,41 @@ def compute_psi_scores(
     n_bins: int = PSI_BINS,
     floor: float = PSI_FLOOR,
 ) -> float:
-    """PSI for model scores using equal-width bins on [0, 1]."""
-    bin_edges = np.linspace(0, 1, n_bins + 1)
+    """PSI for model scores, using quantile bins cut on the reference scores.
 
-    ref_counts = np.histogram(reference_scores, bins=bin_edges)[0]
-    cur_counts = np.histogram(current_scores, bins=bin_edges)[0]
+    The bins have to come from the reference distribution, not from an even
+    split of [0, 1]. A default model puts almost all of its probability mass
+    near zero: on the Freddie Mac reference years 98.6% of scores fall below
+    0.10, with a median of 0.0038. Ten equal-width bins therefore leave nine
+    of them nearly empty, both proportions in the first bin sit near 0.98,
+    and the statistic can barely move however far the scores shift. Measured
+    that way Freddie Mac looked stable for seventeen straight years and three
+    separate years returned an identical value.
+
+    Quantile bins put an equal share of the reference scores in each bin, so
+    every bin carries real mass and a shift anywhere in the distribution
+    registers. This is the standard construction and the one
+    ``compute_psi_numeric`` already uses for features.
+    """
+    ref = np.asarray(reference_scores, dtype=float)
+    cur = np.asarray(current_scores, dtype=float)
+    ref = ref[~np.isnan(ref)]
+    cur = cur[~np.isnan(cur)]
+
+    if len(ref) == 0 or len(cur) == 0:
+        return 0.0
+
+    bin_edges = np.unique(np.percentile(ref, np.linspace(0, 100, n_bins + 1)))
+    if len(bin_edges) < 2:
+        return 0.0
+
+    # Open the outer edges so current scores outside the reference range are
+    # counted in the end bins rather than dropped by np.histogram.
+    bin_edges[0] = -np.inf
+    bin_edges[-1] = np.inf
+
+    ref_counts = np.histogram(ref, bins=bin_edges)[0]
+    cur_counts = np.histogram(cur, bins=bin_edges)[0]
 
     ref_pct = np.maximum(ref_counts / max(ref_counts.sum(), 1), floor)
     cur_pct = np.maximum(cur_counts / max(cur_counts.sum(), 1), floor)
@@ -223,7 +253,15 @@ def compute_feature_drift(
 
 @dataclass
 class PeriodDriftResult:
-    """Full drift result for one monitoring period."""
+    """Full drift result for one monitoring period.
+
+    Beyond AUC, the period carries the metrics a credit risk reviewer asks
+    for: Gini and KS for how well the model separates, PR-AUC for how it does
+    on a rare outcome, and Brier plus the predicted-against-actual default
+    rate for whether its probabilities still mean what they say. A model can
+    keep ranking borrowers correctly while its probabilities drift away from
+    reality, and only the calibration figures show that.
+    """
 
     period: int
     n_samples: int
@@ -233,7 +271,13 @@ class PeriodDriftResult:
     feature_drifts: list[FeatureDrift]
     auc: float | None
     auc_drop: float | None
-    reference_auc: float
+    deployment_auc: float  # AUC on the first unseen period, the drop baseline
+    gini: float | None = None
+    ks: float | None = None
+    pr_auc: float | None = None
+    brier: float | None = None
+    predicted_default_rate: float | None = None
+    calibration_bins: list[dict] = field(default_factory=list)
 
     @property
     def score_alert(self) -> str:
@@ -290,5 +334,18 @@ class PeriodDriftResult:
             "overall_alert": self.overall_alert,
             "auc": round(self.auc, 4) if self.auc is not None else None,
             "auc_drop": round(self.auc_drop, 4) if self.auc_drop is not None else None,
+            "gini": round(self.gini, 4) if self.gini is not None else None,
+            "ks": round(self.ks, 4) if self.ks is not None else None,
+            "pr_auc": round(self.pr_auc, 4) if self.pr_auc is not None else None,
+            "brier": round(self.brier, 5) if self.brier is not None else None,
+            "predicted_default_rate_pct": (
+                round(self.predicted_default_rate * 100, 2)
+                if self.predicted_default_rate is not None else None
+            ),
+            "calibration_gap_pct": (
+                round((self.predicted_default_rate - self.default_rate) * 100, 2)
+                if self.predicted_default_rate is not None else None
+            ),
+            "calibration_bins": self.calibration_bins,
             "top_drifting": [d.to_dict() for d in self.feature_drifts[:5]],
         }

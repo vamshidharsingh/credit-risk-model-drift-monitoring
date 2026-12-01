@@ -31,9 +31,16 @@ SBA_CATEGORICAL = [
     "BusinessAge",
     "ProcessingMethod",
     "CollateralInd",
-    "SoldSecMrktInd",
     "FixedorVariableInterestInd",
 ]
+
+# Deliberately not a feature: SoldSecMrktInd records whether the lender sold
+# the guaranteed portion on the secondary market, which is decided after the
+# loan is approved. A model that scores an application cannot know it. Its
+# "N" category also carries a 55.7% default rate against a 7.8% base, so it
+# behaves like an outcome rather than an application field. Dropping it also
+# raised out-of-sample AUC by 0.005 to 0.019 across the monitoring years.
+SBA_EXCLUDED_POST_ORIGINATION = ["SoldSecMrktInd"]
 
 SBA_DERIVED = ["sba_guaranteed_pct", "naics_sector"]
 
@@ -54,16 +61,16 @@ def prepare_sba_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, lis
     out["naics_sector"] = out["NaicsCode"].astype(str).str[:2]
     out.loc[out["naics_sector"].isin(["na", "Na", "NA", ""]), "naics_sector"] = pd.NA
 
-    # Missing indicators for high-missing features
+    # Missing indicator for a high-missing feature. Whether the interest rate
+    # was recorded is itself known at approval, so it is a fair input.
     out["interest_rate_missing"] = out["InitialInterestRate"].isna().astype("Int8")
-    out["sold_sec_mrkt_missing"] = out["SoldSecMrktInd"].isna().astype("Int8")
 
     # Fill categorical NaN with "Unknown" for consistent handling
     for col in SBA_CATEGORICAL + ["naics_sector"]:
         if col in out.columns:
             out[col] = out[col].fillna("Unknown").astype(str)
 
-    numeric_cols = SBA_NUMERIC + ["sba_guaranteed_pct", "interest_rate_missing", "sold_sec_mrkt_missing"]
+    numeric_cols = SBA_NUMERIC + ["sba_guaranteed_pct", "interest_rate_missing"]
     categorical_cols = SBA_CATEGORICAL + ["naics_sector"]
     feature_cols = numeric_cols + categorical_cols
 

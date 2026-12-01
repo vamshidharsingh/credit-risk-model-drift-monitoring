@@ -6,15 +6,51 @@
       "period": 2004,
       "n_samples": 50000,
       "default_rate_pct": 1.48,
-      "score_psi": 0.0141,
+      "score_psi": 0.0083,
       "score_alert": "green",
       "n_features_amber": 1,
       "n_features_red": 1,
       "feature_alert": "green",
       "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.8087,
+      "auc": 0.8054,
       "auc_drop": 0.0,
+      "gini": 0.6109,
+      "ks": 0.48,
+      "pr_auc": 0.0587,
+      "brier": 0.01428,
+      "predicted_default_rate_pct": 0.9,
+      "calibration_gap_pct": -0.57,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49756,
+          "mean_predicted": 0.0084,
+          "mean_actual": 0.0144
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 224,
+          "mean_predicted": 0.1312,
+          "mean_actual": 0.0982
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 15,
+          "mean_predicted": 0.2256,
+          "mean_actual": 0.0667
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 5,
+          "mean_predicted": 0.3161,
+          "mean_actual": 0.2
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -67,15 +103,51 @@
       "period": 2005,
       "n_samples": 50000,
       "default_rate_pct": 2.13,
-      "score_psi": 0.0149,
+      "score_psi": 0.0104,
       "score_alert": "green",
       "n_features_amber": 3,
       "n_features_red": 1,
       "feature_alert": "amber",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.7852,
-      "auc_drop": 0.0235,
+      "auc": 0.7801,
+      "auc_drop": 0.0253,
+      "gini": 0.5602,
+      "ks": 0.4272,
+      "pr_auc": 0.0734,
+      "brier": 0.02055,
+      "predicted_default_rate_pct": 0.92,
+      "calibration_gap_pct": -1.21,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49769,
+          "mean_predicted": 0.0086,
+          "mean_actual": 0.0206
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 216,
+          "mean_predicted": 0.1268,
+          "mean_actual": 0.1667
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 13,
+          "mean_predicted": 0.2248,
+          "mean_actual": 0.1538
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2,
+          "mean_predicted": 0.3358,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -128,15 +200,51 @@
       "period": 2006,
       "n_samples": 50000,
       "default_rate_pct": 3.44,
-      "score_psi": 0.0078,
+      "score_psi": 0.0228,
       "score_alert": "green",
       "n_features_amber": 4,
       "n_features_red": 2,
       "feature_alert": "amber",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.7802,
-      "auc_drop": 0.0285,
+      "auc": 0.7736,
+      "auc_drop": 0.0318,
+      "gini": 0.5472,
+      "ks": 0.4178,
+      "pr_auc": 0.1055,
+      "brier": 0.03289,
+      "predicted_default_rate_pct": 1.08,
+      "calibration_gap_pct": -2.36,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49629,
+          "mean_predicted": 0.0098,
+          "mean_actual": 0.0334
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 337,
+          "mean_predicted": 0.1299,
+          "mean_actual": 0.1573
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 32,
+          "mean_predicted": 0.2372,
+          "mean_actual": 0.2812
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2,
+          "mean_predicted": 0.3162,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -189,15 +297,58 @@
       "period": 2007,
       "n_samples": 50000,
       "default_rate_pct": 6.19,
-      "score_psi": 0.005,
+      "score_psi": 0.023,
       "score_alert": "green",
       "n_features_amber": 4,
       "n_features_red": 2,
       "feature_alert": "amber",
       "auc_alert": "amber",
       "overall_alert": "green",
-      "auc": 0.7859,
-      "auc_drop": 0.0228,
+      "auc": 0.78,
+      "auc_drop": 0.0255,
+      "gini": 0.5599,
+      "ks": 0.4327,
+      "pr_auc": 0.1799,
+      "brier": 0.05865,
+      "predicted_default_rate_pct": 1.19,
+      "calibration_gap_pct": -4.99,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49498,
+          "mean_predicted": 0.0106,
+          "mean_actual": 0.0595
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 464,
+          "mean_predicted": 0.1296,
+          "mean_actual": 0.278
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 34,
+          "mean_predicted": 0.239,
+          "mean_actual": 0.4706
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2,
+          "mean_predicted": 0.4604,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 2,
+          "mean_predicted": 0.5611,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -250,15 +401,44 @@
       "period": 2008,
       "n_samples": 50000,
       "default_rate_pct": 4.47,
-      "score_psi": 0.0228,
+      "score_psi": 0.0727,
       "score_alert": "green",
       "n_features_amber": 5,
       "n_features_red": 3,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "green",
-      "auc": 0.7996,
-      "auc_drop": 0.0091,
+      "auc": 0.7995,
+      "auc_drop": 0.0059,
+      "gini": 0.5991,
+      "ks": 0.4497,
+      "pr_auc": 0.1687,
+      "brier": 0.04309,
+      "predicted_default_rate_pct": 0.68,
+      "calibration_gap_pct": -3.79,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49893,
+          "mean_predicted": 0.0066,
+          "mean_actual": 0.044
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 101,
+          "mean_predicted": 0.1322,
+          "mean_actual": 0.4059
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 6,
+          "mean_predicted": 0.2192,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "channel",
@@ -311,15 +491,44 @@
       "period": 2009,
       "n_samples": 50000,
       "default_rate_pct": 0.84,
-      "score_psi": 0.035,
-      "score_alert": "green",
+      "score_psi": 0.5691,
+      "score_alert": "red",
       "n_features_amber": 6,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8051,
-      "auc_drop": 0.0035,
+      "overall_alert": "red",
+      "auc": 0.8325,
+      "auc_drop": -0.0271,
+      "gini": 0.665,
+      "ks": 0.5295,
+      "pr_auc": 0.056,
+      "brier": 0.00824,
+      "predicted_default_rate_pct": 0.33,
+      "calibration_gap_pct": -0.51,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49962,
+          "mean_predicted": 0.0032,
+          "mean_actual": 0.0083
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 33,
+          "mean_predicted": 0.1333,
+          "mean_actual": 0.1818
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 5,
+          "mean_predicted": 0.212,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "channel",
@@ -372,15 +581,44 @@
       "period": 2010,
       "n_samples": 50000,
       "default_rate_pct": 0.88,
-      "score_psi": 0.0269,
-      "score_alert": "green",
+      "score_psi": 0.6252,
+      "score_alert": "red",
       "n_features_amber": 6,
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8243,
-      "auc_drop": -0.0156,
+      "overall_alert": "red",
+      "auc": 0.8403,
+      "auc_drop": -0.0348,
+      "gini": 0.6805,
+      "ks": 0.5447,
+      "pr_auc": 0.0608,
+      "brier": 0.00854,
+      "predicted_default_rate_pct": 0.35,
+      "calibration_gap_pct": -0.52,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49939,
+          "mean_predicted": 0.0034,
+          "mean_actual": 0.0086
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 55,
+          "mean_predicted": 0.1319,
+          "mean_actual": 0.1273
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 6,
+          "mean_predicted": 0.2271,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -433,15 +671,58 @@
       "period": 2011,
       "n_samples": 50000,
       "default_rate_pct": 0.78,
-      "score_psi": 0.0261,
-      "score_alert": "green",
+      "score_psi": 0.7155,
+      "score_alert": "red",
       "n_features_amber": 6,
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8456,
-      "auc_drop": -0.0369,
+      "overall_alert": "red",
+      "auc": 0.8648,
+      "auc_drop": -0.0594,
+      "gini": 0.7297,
+      "ks": 0.591,
+      "pr_auc": 0.0515,
+      "brier": 0.00758,
+      "predicted_default_rate_pct": 0.36,
+      "calibration_gap_pct": -0.42,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49924,
+          "mean_predicted": 0.0034,
+          "mean_actual": 0.0076
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 66,
+          "mean_predicted": 0.1321,
+          "mean_actual": 0.1212
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 6,
+          "mean_predicted": 0.2247,
+          "mean_actual": 0.1667
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3,
+          "mean_predicted": 0.3316,
+          "mean_actual": 0.0
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 1,
+          "mean_predicted": 0.4499,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -494,15 +775,51 @@
       "period": 2012,
       "n_samples": 50000,
       "default_rate_pct": 0.76,
-      "score_psi": 0.032,
-      "score_alert": "green",
+      "score_psi": 0.9215,
+      "score_alert": "red",
       "n_features_amber": 6,
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8381,
-      "auc_drop": -0.0295,
+      "overall_alert": "red",
+      "auc": 0.846,
+      "auc_drop": -0.0406,
+      "gini": 0.692,
+      "ks": 0.5631,
+      "pr_auc": 0.0423,
+      "brier": 0.00742,
+      "predicted_default_rate_pct": 0.31,
+      "calibration_gap_pct": -0.45,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49963,
+          "mean_predicted": 0.003,
+          "mean_actual": 0.0075
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 34,
+          "mean_predicted": 0.1315,
+          "mean_actual": 0.1471
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 1,
+          "mean_predicted": 0.2235,
+          "mean_actual": 0.0
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 2,
+          "mean_predicted": 0.3125,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -555,15 +872,51 @@
       "period": 2013,
       "n_samples": 50000,
       "default_rate_pct": 0.65,
-      "score_psi": 0.0262,
-      "score_alert": "green",
+      "score_psi": 0.6495,
+      "score_alert": "red",
       "n_features_amber": 8,
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8301,
-      "auc_drop": -0.0214,
+      "overall_alert": "red",
+      "auc": 0.8351,
+      "auc_drop": -0.0297,
+      "gini": 0.6703,
+      "ks": 0.5318,
+      "pr_auc": 0.0352,
+      "brier": 0.00637,
+      "predicted_default_rate_pct": 0.37,
+      "calibration_gap_pct": -0.28,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49944,
+          "mean_predicted": 0.0036,
+          "mean_actual": 0.0064
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 50,
+          "mean_predicted": 0.1322,
+          "mean_actual": 0.04
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 5,
+          "mean_predicted": 0.2339,
+          "mean_actual": 0.2
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 1,
+          "mean_predicted": 0.3226,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -616,15 +969,51 @@
       "period": 2014,
       "n_samples": 50000,
       "default_rate_pct": 0.74,
-      "score_psi": 0.0243,
-      "score_alert": "green",
+      "score_psi": 0.5648,
+      "score_alert": "red",
       "n_features_amber": 9,
       "n_features_red": 4,
       "feature_alert": "red",
-      "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.7877,
-      "auc_drop": 0.0209,
+      "auc_alert": "green",
+      "overall_alert": "red",
+      "auc": 0.8011,
+      "auc_drop": 0.0044,
+      "gini": 0.6021,
+      "ks": 0.4785,
+      "pr_auc": 0.0338,
+      "brier": 0.00724,
+      "predicted_default_rate_pct": 0.39,
+      "calibration_gap_pct": -0.35,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49909,
+          "mean_predicted": 0.0036,
+          "mean_actual": 0.0073
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 86,
+          "mean_predicted": 0.132,
+          "mean_actual": 0.0581
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 4,
+          "mean_predicted": 0.232,
+          "mean_actual": 0.0
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 1,
+          "mean_predicted": 0.4479,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -677,15 +1066,44 @@
       "period": 2015,
       "n_samples": 50000,
       "default_rate_pct": 0.7,
-      "score_psi": 0.0467,
-      "score_alert": "green",
+      "score_psi": 0.8931,
+      "score_alert": "red",
       "n_features_amber": 6,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
-      "overall_alert": "green",
-      "auc": 0.8024,
-      "auc_drop": 0.0062,
+      "overall_alert": "red",
+      "auc": 0.8082,
+      "auc_drop": -0.0027,
+      "gini": 0.6163,
+      "ks": 0.4798,
+      "pr_auc": 0.0348,
+      "brier": 0.00686,
+      "predicted_default_rate_pct": 0.27,
+      "calibration_gap_pct": -0.43,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49990,
+          "mean_predicted": 0.0027,
+          "mean_actual": 0.0069
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 9,
+          "mean_predicted": 0.1224,
+          "mean_actual": 0.2222
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 1,
+          "mean_predicted": 0.2102,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -738,15 +1156,37 @@
       "period": 2016,
       "n_samples": 50000,
       "default_rate_pct": 0.82,
-      "score_psi": 0.0575,
-      "score_alert": "green",
+      "score_psi": 0.9368,
+      "score_alert": "red",
       "n_features_amber": 7,
       "n_features_red": 4,
       "feature_alert": "red",
-      "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.7866,
-      "auc_drop": 0.022,
+      "auc_alert": "green",
+      "overall_alert": "red",
+      "auc": 0.7977,
+      "auc_drop": 0.0078,
+      "gini": 0.5953,
+      "ks": 0.468,
+      "pr_auc": 0.0333,
+      "brier": 0.00806,
+      "predicted_default_rate_pct": 0.25,
+      "calibration_gap_pct": -0.56,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49993,
+          "mean_predicted": 0.0025,
+          "mean_actual": 0.0082
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 7,
+          "mean_predicted": 0.1327,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -799,15 +1239,44 @@
       "period": 2017,
       "n_samples": 50000,
       "default_rate_pct": 1.04,
-      "score_psi": 0.0458,
-      "score_alert": "green",
+      "score_psi": 0.5748,
+      "score_alert": "red",
       "n_features_amber": 11,
       "n_features_red": 4,
       "feature_alert": "red",
-      "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.7874,
-      "auc_drop": 0.0213,
+      "auc_alert": "green",
+      "overall_alert": "red",
+      "auc": 0.7906,
+      "auc_drop": 0.0149,
+      "gini": 0.5811,
+      "ks": 0.454,
+      "pr_auc": 0.0454,
+      "brier": 0.01018,
+      "predicted_default_rate_pct": 0.34,
+      "calibration_gap_pct": -0.7,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49986,
+          "mean_predicted": 0.0033,
+          "mean_actual": 0.0103
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 13,
+          "mean_predicted": 0.1222,
+          "mean_actual": 0.3077
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 1,
+          "mean_predicted": 0.2105,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -860,15 +1329,37 @@
       "period": 2018,
       "n_samples": 50000,
       "default_rate_pct": 2.67,
-      "score_psi": 0.0575,
-      "score_alert": "green",
+      "score_psi": 0.2249,
+      "score_alert": "amber",
       "n_features_amber": 12,
       "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.7235,
-      "auc_drop": 0.0852,
+      "overall_alert": "amber",
+      "auc": 0.73,
+      "auc_drop": 0.0755,
+      "gini": 0.4599,
+      "ks": 0.3466,
+      "pr_auc": 0.0668,
+      "brier": 0.02624,
+      "predicted_default_rate_pct": 0.49,
+      "calibration_gap_pct": -2.18,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49996,
+          "mean_predicted": 0.0049,
+          "mean_actual": 0.0267
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 4,
+          "mean_predicted": 0.1206,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "channel",
@@ -921,15 +1412,37 @@
       "period": 2019,
       "n_samples": 50000,
       "default_rate_pct": 4.63,
-      "score_psi": 0.0575,
-      "score_alert": "green",
+      "score_psi": 0.554,
+      "score_alert": "red",
       "n_features_amber": 12,
       "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.6795,
-      "auc_drop": 0.1292,
+      "overall_alert": "red",
+      "auc": 0.6819,
+      "auc_drop": 0.1235,
+      "gini": 0.3638,
+      "ks": 0.2636,
+      "pr_auc": 0.0901,
+      "brier": 0.04578,
+      "predicted_default_rate_pct": 0.34,
+      "calibration_gap_pct": -4.29,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49999,
+          "mean_predicted": 0.0034,
+          "mean_actual": 0.0463
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1,
+          "mean_predicted": 0.1445,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "channel",
@@ -982,15 +1495,30 @@
       "period": 2020,
       "n_samples": 50000,
       "default_rate_pct": 1.66,
-      "score_psi": 0.0575,
-      "score_alert": "green",
+      "score_psi": 1.4482,
+      "score_alert": "red",
       "n_features_amber": 7,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
-      "overall_alert": "green",
-      "auc": 0.7029,
-      "auc_drop": 0.1057,
+      "overall_alert": "red",
+      "auc": 0.7099,
+      "auc_drop": 0.0955,
+      "gini": 0.4198,
+      "ks": 0.3285,
+      "pr_auc": 0.0416,
+      "brier": 0.01652,
+      "predicted_default_rate_pct": 0.19,
+      "calibration_gap_pct": -1.48,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 50000,
+          "mean_predicted": 0.0019,
+          "mean_actual": 0.0166
+        }
+      ],
       "top_drifting": [
         {
           "name": "original_interest_rate",
@@ -1041,8 +1569,8 @@
     }
   ],
   "alert_summary": {
-    "green": 17,
-    "amber": 0,
-    "red": 0
+    "green": 5,
+    "amber": 1,
+    "red": 11
   }
 }

@@ -93,8 +93,9 @@ Every design choice and the reason behind it.
 ## Stage 2: Features and Baseline Models
 
 ### SBA feature set
-**Decision:** 8 numeric features (GrossApproval, SBAGuaranteedApproval, TermInMonths, InitialInterestRate, JobsSupported, sba_guaranteed_pct, interest_rate_missing, sold_sec_mrkt_missing) + 9 categorical features (BusinessType, ProjectState, RevolverStatus, BusinessAge, ProcessingMethod, CollateralInd, SoldSecMrktInd, FixedorVariableInterestInd, naics_sector). 17 total.
-**Reason:** All known at approval time. Derived features add information: SBA guarantee share and 2-digit NAICS sector. Missing indicators for InitialInterestRate (100% missing in early years) and SoldSecMrktInd (75% missing overall).
+**Decision:** 7 numeric features (GrossApproval, SBAGuaranteedApproval, TermInMonths, InitialInterestRate, JobsSupported, sba_guaranteed_pct, interest_rate_missing) + 8 categorical features (BusinessType, ProjectState, RevolverStatus, BusinessAge, ProcessingMethod, CollateralInd, FixedorVariableInterestInd, naics_sector). 15 total.
+**Reason:** All known at approval time. Derived features add information: SBA guarantee share and 2-digit NAICS sector. A missing indicator for InitialInterestRate, which is 100% missing in the early years, because whether the rate was recorded is itself known at approval.
+**Revised 2026-12-02:** `SoldSecMrktInd` and its missing indicator were removed. The secondary market sale is settled after approval, so it is not knowable at scoring time. See Stage 5.
 
 ### NaN handling
 **Decision:** Fill NaN in numeric features with 0 after creating missing indicators. LR pipeline uses median imputation + StandardScaler; GBM handles NaN natively via HistGradientBoosting but all-NaN columns (like InitialInterestRate in FY1991-1999) need the 0 fill to prevent binning failure.
@@ -109,15 +110,21 @@ Every design choice and the reason behind it.
 **Reason:** 16GB RAM constraint. Fast grids keep the initial training under 30s while still exploring the key hyperparameter dimensions.
 
 ### SBA baseline results
-**Decision:** GBM selected as the main model. LR retained as the transparent baseline.
-- LR: CV AUC 0.8652, out-of-sample AUC 0.8784 (FY1996)
-- GBM: CV AUC 0.9501, out-of-sample AUC 0.9440 (FY1996)
-- Calibration within 1pp for both models on FY1996
+**Decision:** GBM selected as the main model on both datasets. LR retained as the transparent baseline.
 
-**Reason:** GBM outperforms LR by ~7pp AUC. Both well-calibrated (LR: pred 7.91% vs actual 8.13%; GBM: pred 7.54% vs actual 8.13%). No recalibration needed.
+| Dataset | Model | CV AUC | AUC on first monitoring year | Predicted | Actual |
+|---|---|---|---|---|---|
+| SBA | LR | 0.8655 | 0.8882 (FY1996) | 8.34% | 8.13% |
+| SBA | GBM | **0.9472** | **0.9533** (FY1996) | 8.18% | 8.13% |
+| Freddie | LR | **0.8489** | 0.8067 (2004) | 0.75% | 1.48% |
+| Freddie | GBM | 0.8422 | 0.8054 (2004) | 0.90% | 1.48% |
+
+**Reason:** On SBA the GBM is ahead by about 8pp of CV AUC, which is decisive, and both models are calibrated within a quarter of a point on FY1996.
+
+Two caveats recorded honestly. On **Freddie Mac the GBM does not win**: the two are within 0.007 and LR is marginally ahead on both CV and the first monitoring year. The GBM is still carried through the replay on both datasets so the drift comparison is like for like, and the gap is well inside the noise of a five-fold estimate. And **both Freddie Mac models are poorly calibrated at baseline**, predicting 0.75% and 0.90% against an actual 1.48%, roughly half the defaults that occur. That is visible only because predicted against actual is tracked per period.
 
 ### Cost-sensitive thresholds (SBA, FY1996, 5:1 cost ratio)
-**Decision:** LR threshold 0.14, GBM threshold 0.15. Also reporting 3:1 (LR=0.18, GBM=0.24) and 10:1 (LR=0.09, GBM=0.11).
+**Decision:** LR threshold 0.13, GBM threshold 0.15 on SBA FY1996. The 3:1 and 10:1 sensitivities are computed alongside and reported with the metrics.
 **Reason:** Assumes a missed default costs 5x as much as wrongly declining a good loan. These are clearly labelled as assumptions per spec.
 
 ## Stage 3: Drift Detection
@@ -158,37 +165,54 @@ drift-triggered on SBA" below.
 
 ### SBA drift replay results
 **Decision:** 23 monitoring years (FY1996–FY2018) replayed against the FY1991–1995
-reference. Alert mix under the Score PSI rule: **9 green (FY1996–FY2004), 1 amber
-(FY2005), 13 red (FY2006–FY2018)**.
+reference. Alert mix: **8 green (FY1996–FY2003), 1 amber (FY2004), 14 red
+(FY2005–FY2018)**. Peak score PSI 1.6570 at FY2012.
 
-The score distribution holds for the first nine years, tips into amber as the
-housing boom changes the loan book, and goes red from FY2006 without returning.
-Under the earlier worst-of-three rule every period was red, because feature-level
-drift was present from the start; that hid the point at which the model's own
-output actually moved.
+The score distribution holds for the first eight years, tips into amber as the
+housing boom changes the loan book, and goes red from FY2005 without returning.
+
+*Superseded twice.* The original worst-of-three rule made every period red, which
+hid the point at which the model's own output moved. The score-only rule that
+replaced it reported 9 green / 1 amber / 13 red, but on equal-width score bins
+that could barely measure anything. These are the figures on quantile bins — see
+Stage 5.
 **Key findings:**
-- **Dominant drift driver:** `interest_rate_missing` (PSI up to 18.4). Interest rate was 100% missing for every loan through FY2008, 11% missing in FY2009, and fully populated from FY2010 onward. `FixedorVariableInterestInd` (PSI 18.0) and `InitialInterestRate` (PSI 15.1) show the same pattern.
-- **Score PSI timeline:** Starts at 0.003 (FY1996, green), rises to 0.12 (FY2005, amber), peaks at 1.1 (FY2012, red), then gradually declines.
-- **Crisis spike:** Default rates jump from 6–8% (FY1996–2004) to 22–28% (FY2006–2008), then drop to 3–5% (FY2010–2018). The 2007–2008 financial crisis is clearly visible.
-- **Model degradation:** GBM AUC falls from 0.9440 (FY1996) to 0.60–0.73 for FY1999–2018. The model loses about 20pp AUC over the monitoring window.
-- **Post-crisis regime:** After 2010, default rates are ~3–5% (lower than reference 6.4%), but the model still performs poorly (AUC 0.60–0.73) because the population has fundamentally changed.
+- **Dominant drift driver:** `interest_rate_missing`. Interest rate was 100% missing for every loan through FY2008, 11% missing in FY2009, and fully populated from FY2010 onward. `FixedorVariableInterestInd` and `InitialInterestRate` show the same step. These saturate the PSI floor near 18.4, which means "these distributions barely overlap", not a magnitude to read literally.
+- **Score PSI timeline:** 0.0152 at FY1996 (green), 0.1397 at FY2004 (amber), 0.2582 at FY2005 (red), peaking at 1.6570 at FY2012.
+- **Crisis spike:** Default rates jump from 6–8% (FY1996–2004) to 21–28% (FY2006–2008), then drop to 3–5% (FY2010–2018).
+- **Model degradation:** GBM AUC falls from 0.9533 (FY1996) to a low of 0.6296 (FY2010), recovering to 0.7635 by FY2018.
+- **Calibration fails far harder than discrimination, and this is the most useful
+  finding in the project.** Mean predicted-minus-actual gap across the window is
+  **+7.60 points**, worst **+23.14 at FY2014** where the model predicted 26.65%
+  against an actual 3.51%. Its AUC that year was still 0.7477. The FY2014
+  reliability table makes the point: loans it scored at 0.55 defaulted 2.6% of
+  the time, loans it scored at 0.92 defaulted 28% of the time. The ordering was
+  still broadly right and every level was wrong by roughly a factor of seven.
+  A lender provisioning off those probabilities would have reserved seven times
+  what it needed, and an AUC chart would never have shown it.
+- **The direction of the calibration error tells the story.** Near zero through
+  FY1996–2002, negative through the crisis (−7.68 at FY2007, the model did not
+  see it coming), then strongly positive from FY2009 as the book recovers and
+  the model stays stuck in crisis mode.
 
-**Reason:** This is exactly the motivation for drift-triggered retraining. A model trained on FY1991–1995 cannot serve a population that changed structurally (new data fields, different lending standards, macroeconomic shifts). Stage 4 will show how retraining strategies recover performance.
+**Reason:** This is the motivation for drift-triggered retraining, and the
+calibration series is the reason the project stores more than AUC. A model
+trained on FY1991–1995 cannot serve a population that changed structurally, and
+the first thing it loses is not its ranking but its sense of scale.
 
 ### Retrospective labels in replay
 **Decision:** Computed AUC for all monitoring years using retrospective labels (all outcomes known by 2026-09-30). In a production system, AUC would only be computable after the 5-year outcome window for each year.
 **Reason:** This is a retrospective analysis. The drift metrics (PSI, KS, chi-square) are computable in real-time since they don't need labels. AUC is a bonus metric that validates whether drift corresponds to performance degradation.
 
 ### Freddie Mac drift replay results
-**Decision:** All 17 monitoring years (2004–2020) replayed against the 1999–2003 reference. Alert mix under the Score PSI rule: **17 green, 0 amber, 0 red**.
+**Decision:** All 17 monitoring years (2004–2020) replayed against the 1999–2003 reference. Alert mix: **5 green (2004–2008), 1 amber (2018), 11 red (2009–2020)**. Peak score PSI 1.4482 on 2020 vintages.
 
 **Key findings:**
-- **Score drift never leaves green.** Score PSI runs from 0.0050 to a peak of 0.0575 in 2016, well under the 0.10 amber line, in every one of the 17 years. On the model's own output this book looks completely stable.
-- **It is not stable.** Feature drift is substantial throughout: `channel` and `original_interest_rate` are among the top three drifting features in most years and `original_upb` in 8 of them. Default rates swing from 0.65% to 6.19%, peaking on 2007 vintages. GBM AUC slides from 0.8087 (2004) to a low of 0.6795 (2019), recovering slightly to 0.7029 (2020).
-- **Why the score holds while the inputs move.** PSI on the score measures the shape of the output distribution, not its calibration or its accuracy. The GBM's ordering of borrowers survives the crisis, so the distribution of scores it emits barely changes even as the population behind them does.
-- **Under the previous worst-of-three rule this dataset read 1 green, 3 amber, 13 red,** every non-green period coming from the feature count rather than score drift.
+- **Score drift tracks the crisis.** Green through the 2004–2008 vintages, red from 2009 onward as the post-crisis book diverges from the 1999–2003 reference.
+- **Default rates** swing from 0.65% to 6.19%, peaking on 2007 vintages. GBM AUC slides from 0.8054 (2004) to a low of 0.6819 (2019).
+- **Calibration runs the other way from SBA.** Mean gap −1.48 points, worst −4.99 on 2007 vintages: the model *understated* risk going into the crisis, where on SBA it badly overstated risk coming out of one.
 
-**Reason:** This is now the project's clearest limitation rather than its contrast case, and it is worth keeping for exactly that reason. A score-based alert reports nothing wrong here for seventeen straight years while the model loses 0.13 AUC. Any team adopting a score-only trigger needs the feature-level view beside it.
+**Superseded:** this entry previously read **17 green, 0 amber, 0 red**, and that result was written up as a finding — evidence that score-based monitoring is blind to drift living in the inputs. It was not a finding. It was the equal-width score binning described in Stage 5. The corrected figures are above, and the retraining comparison that the old result destroyed is restored.
 
 ## Stage 4: Retraining Strategies
 
@@ -221,60 +245,148 @@ now lives in `select_comparison_window` in `drift/retrain.py` and is covered by
 Freddie Mac has the same problem at 2005 and 2006, for the same reason, and those
 two attempts are skipped too.
 
-### Scheduled vs drift-triggered on SBA
-**Decision:** The two policies now separate. Under the Score PSI alert rule the
-drift trigger fires on 13 of 23 monitoring years instead of all 23, and it reaches
-the same final model as the yearly schedule with fewer retraining runs.
+### Retraining strategies on both datasets
+**Decision:** The drift trigger reaches the same destination as a yearly
+schedule, on both datasets, with fewer retrains.
+
+**SBA 7(a)**
 
 | Strategy | Attempts | Promotions | Mean monitoring AUC | Final eval AUC |
 |---|---|---|---|---|
-| Never retrain | 0 | 0 | 0.7513 | 0.7441 |
-| Scheduled | 17 | 13 | 0.8246 | **0.9251** |
-| Triggered by drift | 13 | 9 | 0.8215 | **0.9251** |
+| Never retrain | 0 | 0 | 0.8155 | 0.7504 |
+| Scheduled | 17 | 13 | 0.8740 | **0.9218** |
+| Triggered by drift | 14 | 12 | 0.8723 | **0.9218** |
 
-**Key findings:**
-- **Same destination, fewer retrains.** Both policies finish on the same champion,
-  `gbm_FY2009-2011`, and score an identical 0.9251 on the untouched FY2019–2021
-  evaluation years. The trigger gets there with 9 promotions instead of 13, so four
-  full retrain-and-validate cycles are avoided at no cost to the final result.
-- **The price is paid during monitoring, and it is small.** Mean monitoring AUC is
-  0.8215 for the trigger against 0.8246 for the schedule, a gap of 0.0031. The
-  trigger leaves the baseline in place through the green years FY1996–FY2005, when
-  the schedule has already begun retraining.
-- **Never retraining costs about a fifth of the model's sorting power.** The
-  FY1991–1995 model falls from 0.9440 (FY1996) to a low of 0.5987 and ends the
-  monitoring window at 0.7441 on the evaluation years, against 0.9251 retrained.
-- **Four challengers were rejected,** at FY2007, FY2008, FY2015 and FY2017 — the
-  same four under both policies. FY2007 and FY2008 train on pre-crisis data and
-  cannot beat a champion scored on a crisis year.
-- **Crisis lag.** Even with retraining, FY2006–FY2010 AUCs sit at 0.63–0.80: the
-  3-year rolling window is still training on pre-crisis loans while the crisis is
-  happening. Recovery comes after FY2011, once crisis-era data enters the window.
-
-**Reason:** This is the project's main practical result, and the alert rule change
-moved it onto the primary dataset. Alert-driven retraining is never worse than a
-fixed schedule on the final evaluation, and it is cheaper whenever drift is
-episodic rather than constant. Previously every SBA period was red, the trigger
-fired every year, and the two policies were indistinguishable.
-
-### Freddie Mac retraining results
-**Decision:** Same three strategies, same champion/challenger rules, run across 2004–2020 with final evaluation on 2021–2023.
+**Freddie Mac**
 
 | Strategy | Attempts | Promotions | Mean monitoring AUC | Final eval AUC |
 |---|---|---|---|---|
-| Never retrain | 0 | 0 | 0.7866 | 0.7532 |
-| Scheduled | 14 | 6 | 0.7988 | 0.7697 |
-| Drift-triggered | 0 | 0 | 0.7866 | 0.7532 |
+| Never retrain | 0 | 0 | 0.7927 | 0.7654 |
+| Scheduled | 14 | 9 | 0.7915 | **0.7777** |
+| Triggered by drift | 11 | 8 | 0.7919 | **0.7777** |
 
 **Key findings:**
-- **The drift trigger never fires.** With no red period, drift-triggered makes zero attempts and its row is identical to never retraining, because it *is* never retraining. This is the cost of the score-only alert rule, and it was known and accepted before the rule was changed.
-- **The fixed schedule still pays.** Ignoring the alert entirely, scheduled retraining promoted 6 of 14 challengers and finished 0.0165 AUC ahead of never retraining on the untouched 2021–2023 years (0.7697 against 0.7532).
-- **Per-year final evaluation:** never and drift-triggered 0.7555 / 0.7310 / 0.7729; scheduled 0.7907 / 0.7493 / 0.7692 for 2021 / 2022 / 2023. The gain is not uniform: scheduled wins 2021 clearly, loses 2022 and 2023 slightly, and comes out ahead on the mean.
-- **8 rejections** out of 14 scheduled attempts. Every promotion lands in 2008–2013; from 2014 onward no challenger clears both bars, so the champion settles on `gbm_FY2007-2009`.
-- **2005 and 2006 are no longer attempted** at all, because the only years with settled labels then are inside the baseline's 1999–2003 training window and no fair comparison year exists.
+- **Same destination, fewer retrains, on both books.** Each pair of retraining
+  policies finishes on an identical champion — `gbm_FY2009-2011` for SBA,
+  `gbm_FY2014-2016` for Freddie Mac — and scores identically on the untouched
+  evaluation years. The trigger gets there with 12 promotions instead of 13 on
+  SBA and 8 instead of 9 on Freddie Mac. Two datasets with very different drift
+  agreeing independently is what makes the recommendation defensible.
+- **Never retraining costs about a fifth of the model's sorting power on SBA**
+  (0.9218 against 0.7504) and 0.0123 on Freddie Mac. The gap is smaller on
+  mortgages because the 24-month outcome window keeps retrained models two years
+  stale rather than six, and because the mortgage book had no structural
+  reporting change equivalent to SBA's FY2009.
+- **Retraining is worse than doing nothing in three SBA years**, FY2007 to
+  FY2009, the worst 0.048 down at FY2009. A model refreshed on 2003–2005 data is
+  worse on crisis loans than an older one, because it has learned a boom that has
+  just ended. No retraining policy can learn a regime that has not yet produced
+  labels.
+- **Rejections.** SBA scheduled rejects at FY2002, FY2004, FY2007, FY2008; the
+  trigger is not running in 2002 or 2004 so it rejects only at FY2007 and FY2008.
+  Freddie Mac scheduled rejects at 2007, 2013, 2015, 2017, 2018; the trigger at
+  2013, 2015, 2017.
 
-**Reason:** Honest result, and the more useful half of the comparison. On SBA the trigger matches a fixed schedule at lower cost; here it misses the drift completely. The defensible recommendation is therefore conditional rather than general: a score-based trigger is cheaper and equally accurate **when drift reaches the model's output**, and a feature-level view is needed to know whether that is the case.
+**Reason:** This is the project's main practical result. Earlier versions could
+not support it: under the worst-of-three alert rule every SBA period was red so
+the two policies were indistinguishable, and under the equal-width score binning
+Freddie Mac never fired at all so the trigger collapsed onto never retraining.
+With both defects fixed, the two datasets agree.
 
 ### Final evaluation scored once
-**Decision:** FY2019–2021 (SBA) and 2021–2023 (Freddie Mac) scored exactly once with each strategy's final champion model — `gbm_FY2009-2011` for both retrained SBA strategies, `gbm_FY2007-2009` for Freddie Mac scheduled, and the original baseline for "never" on both datasets and for Freddie Mac drift-triggered, which never retrained. Results never used to choose anything.
+**Decision:** FY2019–2021 (SBA) and 2021–2023 (Freddie Mac) scored exactly once with each strategy's final champion — `gbm_FY2009-2011` for both retrained SBA strategies, `gbm_FY2014-2016` for both retrained Freddie Mac strategies, and the original baseline for "never" on both. Results never used to choose anything.
 **Reason:** Per spec: "Final evaluation years scored once, never used to choose anything."
+
+## Stage 5: Technical review, 2 December 2026
+
+A full review of the pipeline before the project was shared with a hiring team.
+Each item below is a defect found and corrected, with the evidence that found it.
+
+### Score PSI was binned so that it could not detect drift
+**Decision:** `compute_psi_scores` now cuts its bins on the quantiles of the
+reference score distribution. It previously used ten equal-width bins across
+[0, 1].
+
+**Evidence:** A probability-of-default model does not spread its output over
+[0, 1]. On the Freddie Mac reference years 98.6% of scores fall below 0.10,
+median 0.0038. Nine of the ten equal-width bins were therefore nearly empty,
+the reference and current share of the first bin both sat near 0.98, and the
+statistic could not move. Freddie Mac returned a maximum score PSI of 0.0575
+across seventeen years, with 2018, 2019 and 2020 all returning exactly 0.0575
+— three different years, identical to four decimal places, which is a metric
+that has stopped measuring rather than a stable book.
+
+Recomputed on reference quantiles, the same seventeen years give eleven red
+and one amber, with 2020 at 1.4177.
+
+**Reason:** This invalidated the previous conclusion that score-based
+monitoring is blind on Freddie Mac. That was an artefact of the binning, not a
+property of the data. Feature PSI already used quantile bins; the score path
+was the inconsistent one. Covered by `test_detects_a_shift_in_scores_bunched_near_zero`.
+
+### A post-origination field was being used as a feature
+**Decision:** `SoldSecMrktInd` removed from the SBA feature set, along with its
+missing indicator. Recorded in `SBA_EXCLUDED_POST_ORIGINATION`.
+
+**Evidence:** The field records whether the lender sold the guaranteed portion
+on the secondary market, which is settled after approval. A model scoring a
+live application cannot know it. Its "N" category carries a 55.7% default rate
+against a 7.8% book-wide rate, on 11,046 of 1,461,925 labelled loans.
+
+Removing it raised out-of-sample AUC by 0.005 to 0.019 across the monitoring
+years, so it was adding noise rather than inflating results.
+
+**Reason:** It fails the known-at-origination rule the rest of the feature set
+is built on, and it is the first thing a reviewer would look for.
+
+### The model was reading categories as quantities
+**Decision:** The categorical column positions are passed to
+`HistGradientBoostingClassifier`, so it splits on subsets of categories.
+Unknown and missing categories encode as NaN and are treated as missing.
+
+**Reason:** Ordinal encoding alone left the model reading a state code or a
+NAICS sector as a number and splitting only on ranges of an arbitrary order.
+
+### Preprocessing was fitted before the folds were cut
+**Decision:** Rare-category grouping is fitted inside each CV fold on that
+fold's training years, and once more on the whole reference window for the
+final model.
+
+**Reason:** Fitting it once up front let the validation years influence the
+grouping and flattered the cross-validated score. The effect is small because
+the grouping is unsupervised, but a reviewer asks where preprocessing is
+fitted, and "inside the fold" is the only good answer.
+
+### The UCI baseline AUC was measured in-sample
+**Decision:** The UCI drop baseline is the 5-fold cross-validated AUC. The
+in-sample figure is still reported, as `baseline_auc_in_sample`, clearly
+labelled and not used for anything.
+
+**Evidence:** `ref_auc` was `roc_auc_score(y_ref, pipe.predict_proba(X_ref))`
+— the model graded on the rows it was fitted on. The dashboard showed that
+number as the headline "Baseline AUC" with the honest cross-validated figure
+in smaller text underneath, and every UCI AUC drop was measured from it.
+
+**Reason:** An in-sample AUC is not a baseline. The reference *score
+distribution* is still taken in-sample, which is correct: PSI is meant to
+compare live scores against the development sample's own distribution.
+
+### "Reference AUC" was the AUC on a monitoring year
+**Decision:** Renamed to `deployment_auc` throughout, and relabelled on the
+charts as the AUC on the first year the model had never seen.
+
+**Reason:** The value was the model's AUC on the first *monitoring* year, not
+on the reference years it trained on. The name implied the opposite, and the
+figure was additionally hardcoded in the dashboard where it could go stale.
+The underlying choice is sound — performance at deployment on unseen data is
+the right thing to measure a drop against — only the name was wrong.
+
+### Only AUC survived the replay
+**Decision:** Each period now stores Gini, KS, PR-AUC, Brier, the predicted
+default rate and a ten-bin reliability table. The dashboard plots predicted
+against actual default rate over time on every dataset.
+
+**Reason:** All of this was already computed by `compute_metrics` and then
+discarded. Discrimination and calibration fail independently: a model can hold
+its ranking while its probabilities drift far from reality, and a lender
+pricing off those probabilities would never see it in AUC.

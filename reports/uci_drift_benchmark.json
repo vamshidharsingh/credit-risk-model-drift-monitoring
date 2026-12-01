@@ -2,7 +2,9 @@
   "dataset": "uci",
   "n_reference": 12000,
   "n_pool": 18000,
-  "baseline_auc": 0.819,
+  "baseline_auc_cv": 0.755,
+  "baseline_auc_in_sample": 0.819,
+  "baseline_auc": 0.755,
   "baseline_cv_auc": 0.755,
   "seed": 42,
   "periods": [
@@ -10,15 +12,86 @@
       "period": 1,
       "n_samples": 600,
       "default_rate_pct": 23.0,
-      "score_psi": 0.0362,
+      "score_psi": 0.0286,
       "score_alert": "green",
       "n_features_amber": 20,
       "n_features_red": 17,
       "feature_alert": "red",
-      "auc_alert": "amber",
+      "auc_alert": "green",
       "overall_alert": "green",
       "auc": 0.7612,
-      "auc_drop": 0.0578,
+      "auc_drop": -0.0062,
+      "gini": 0.5224,
+      "ks": 0.397,
+      "pr_auc": 0.5489,
+      "brier": 0.14032,
+      "predicted_default_rate_pct": 20.95,
+      "calibration_gap_pct": -2.05,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 155,
+          "mean_predicted": 0.0744,
+          "mean_actual": 0.0839
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 270,
+          "mean_predicted": 0.1483,
+          "mean_actual": 0.1667
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 73,
+          "mean_predicted": 0.2398,
+          "mean_actual": 0.2192
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 23,
+          "mean_predicted": 0.3412,
+          "mean_actual": 0.4348
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 22,
+          "mean_predicted": 0.4534,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 18,
+          "mean_predicted": 0.5488,
+          "mean_actual": 0.7222
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 11,
+          "mean_predicted": 0.6605,
+          "mean_actual": 0.6364
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 19,
+          "mean_predicted": 0.7525,
+          "mean_actual": 0.8947
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 9,
+          "mean_predicted": 0.8169,
+          "mean_actual": 0.6667
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -73,7 +146,7 @@
       "period": 2,
       "n_samples": 600,
       "default_rate_pct": 22.33,
-      "score_psi": 0.1385,
+      "score_psi": 0.1249,
       "score_alert": "amber",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -81,7 +154,71 @@
       "auc_alert": "amber",
       "overall_alert": "amber",
       "auc": 0.7038,
-      "auc_drop": 0.1152,
+      "auc_drop": 0.0512,
+      "gini": 0.4075,
+      "ks": 0.368,
+      "pr_auc": 0.5519,
+      "brier": 0.14278,
+      "predicted_default_rate_pct": 18.12,
+      "calibration_gap_pct": -4.22,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 208,
+          "mean_predicted": 0.0757,
+          "mean_actual": 0.1442
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 259,
+          "mean_predicted": 0.1342,
+          "mean_actual": 0.139
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 39,
+          "mean_predicted": 0.2489,
+          "mean_actual": 0.2564
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 27,
+          "mean_predicted": 0.3503,
+          "mean_actual": 0.5556
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 18,
+          "mean_predicted": 0.4338,
+          "mean_actual": 0.2778
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 14,
+          "mean_predicted": 0.5466,
+          "mean_actual": 0.7143
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 26,
+          "mean_predicted": 0.6481,
+          "mean_actual": 0.7308
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_predicted": 0.7478,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -136,7 +273,7 @@
       "period": 3,
       "n_samples": 600,
       "default_rate_pct": 22.33,
-      "score_psi": 0.345,
+      "score_psi": 0.3515,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -144,7 +281,78 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.7038,
-      "auc_drop": 0.1151,
+      "auc_drop": 0.0512,
+      "gini": 0.4077,
+      "ks": 0.3647,
+      "pr_auc": 0.4991,
+      "brier": 0.14628,
+      "predicted_default_rate_pct": 22.5,
+      "calibration_gap_pct": 0.16,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 52,
+          "mean_predicted": 0.073,
+          "mean_actual": 0.1154
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 342,
+          "mean_predicted": 0.1545,
+          "mean_actual": 0.1404
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 94,
+          "mean_predicted": 0.2334,
+          "mean_actual": 0.1915
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 30,
+          "mean_predicted": 0.3487,
+          "mean_actual": 0.4
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 26,
+          "mean_predicted": 0.4554,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 30,
+          "mean_predicted": 0.54,
+          "mean_actual": 0.6
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 18,
+          "mean_predicted": 0.654,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 6,
+          "mean_predicted": 0.7298,
+          "mean_actual": 1.0
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 2,
+          "mean_predicted": 0.8694,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -199,7 +407,7 @@
       "period": 4,
       "n_samples": 600,
       "default_rate_pct": 22.33,
-      "score_psi": 0.8751,
+      "score_psi": 0.9719,
       "score_alert": "red",
       "n_features_amber": 18,
       "n_features_red": 18,
@@ -207,7 +415,78 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.7201,
-      "auc_drop": 0.0989,
+      "auc_drop": 0.0349,
+      "gini": 0.4402,
+      "ks": 0.3387,
+      "pr_auc": 0.4773,
+      "brier": 0.15284,
+      "predicted_default_rate_pct": 28.69,
+      "calibration_gap_pct": 6.36,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 33,
+          "mean_predicted": 0.0737,
+          "mean_actual": 0.0606
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 145,
+          "mean_predicted": 0.1586,
+          "mean_actual": 0.0966
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 231,
+          "mean_predicted": 0.2487,
+          "mean_actual": 0.1818
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 105,
+          "mean_predicted": 0.3386,
+          "mean_actual": 0.2571
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 28,
+          "mean_predicted": 0.4413,
+          "mean_actual": 0.4643
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 8,
+          "mean_predicted": 0.5578,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 16,
+          "mean_predicted": 0.6484,
+          "mean_actual": 0.4375
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 22,
+          "mean_predicted": 0.7536,
+          "mean_actual": 0.8182
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 12,
+          "mean_predicted": 0.8267,
+          "mean_actual": 0.5833
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -262,7 +541,7 @@
       "period": 5,
       "n_samples": 600,
       "default_rate_pct": 22.33,
-      "score_psi": 0.2702,
+      "score_psi": 0.291,
       "score_alert": "red",
       "n_features_amber": 19,
       "n_features_red": 19,
@@ -270,7 +549,78 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.7,
-      "auc_drop": 0.119,
+      "auc_drop": 0.055,
+      "gini": 0.4,
+      "ks": 0.3053,
+      "pr_auc": 0.434,
+      "brier": 0.1551,
+      "predicted_default_rate_pct": 22.36,
+      "calibration_gap_pct": 0.02,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 84,
+          "mean_predicted": 0.0764,
+          "mean_actual": 0.0714
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 233,
+          "mean_predicted": 0.1409,
+          "mean_actual": 0.1588
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 167,
+          "mean_predicted": 0.2454,
+          "mean_actual": 0.2335
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 61,
+          "mean_predicted": 0.3443,
+          "mean_actual": 0.3443
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 15,
+          "mean_predicted": 0.4485,
+          "mean_actual": 0.4
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 12,
+          "mean_predicted": 0.5462,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 16,
+          "mean_predicted": 0.6576,
+          "mean_actual": 0.5625
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_predicted": 0.7407,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 3,
+          "mean_predicted": 0.8162,
+          "mean_actual": 0.6667
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -325,7 +675,7 @@
       "period": 6,
       "n_samples": 600,
       "default_rate_pct": 27.33,
-      "score_psi": 0.7848,
+      "score_psi": 0.7845,
       "score_alert": "red",
       "n_features_amber": 19,
       "n_features_red": 19,
@@ -333,7 +683,71 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5945,
-      "auc_drop": 0.2245,
+      "auc_drop": 0.1605,
+      "gini": 0.189,
+      "ks": 0.1571,
+      "pr_auc": 0.3835,
+      "brier": 0.19623,
+      "predicted_default_rate_pct": 26.02,
+      "calibration_gap_pct": -1.32,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 37,
+          "mean_predicted": 0.0688,
+          "mean_actual": 0.1892
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 190,
+          "mean_predicted": 0.1497,
+          "mean_actual": 0.2211
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 178,
+          "mean_predicted": 0.2525,
+          "mean_actual": 0.264
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 113,
+          "mean_predicted": 0.343,
+          "mean_actual": 0.2832
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 47,
+          "mean_predicted": 0.4441,
+          "mean_actual": 0.383
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 22,
+          "mean_predicted": 0.5454,
+          "mean_actual": 0.5455
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 11,
+          "mean_predicted": 0.6438,
+          "mean_actual": 0.3636
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 2,
+          "mean_predicted": 0.7359,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -388,7 +802,7 @@
       "period": 7,
       "n_samples": 600,
       "default_rate_pct": 32.33,
-      "score_psi": 0.6287,
+      "score_psi": 0.7434,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -396,7 +810,78 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5396,
-      "auc_drop": 0.2794,
+      "auc_drop": 0.2154,
+      "gini": 0.0791,
+      "ks": 0.0937,
+      "pr_auc": 0.3743,
+      "brier": 0.23291,
+      "predicted_default_rate_pct": 24.13,
+      "calibration_gap_pct": -8.21,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 63,
+          "mean_predicted": 0.0786,
+          "mean_actual": 0.2698
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 186,
+          "mean_predicted": 0.138,
+          "mean_actual": 0.3226
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 170,
+          "mean_predicted": 0.2577,
+          "mean_actual": 0.2882
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 125,
+          "mean_predicted": 0.3396,
+          "mean_actual": 0.36
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 38,
+          "mean_predicted": 0.4418,
+          "mean_actual": 0.3947
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 8,
+          "mean_predicted": 0.5322,
+          "mean_actual": 0.625
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 7,
+          "mean_predicted": 0.6511,
+          "mean_actual": 0.1429
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 2,
+          "mean_predicted": 0.7296,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1,
+          "mean_predicted": 0.8191,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -451,7 +936,7 @@
       "period": 8,
       "n_samples": 600,
       "default_rate_pct": 37.33,
-      "score_psi": 0.8364,
+      "score_psi": 0.7667,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -459,7 +944,71 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.6105,
-      "auc_drop": 0.2085,
+      "auc_drop": 0.1445,
+      "gini": 0.2211,
+      "ks": 0.2071,
+      "pr_auc": 0.5235,
+      "brier": 0.23763,
+      "predicted_default_rate_pct": 24.91,
+      "calibration_gap_pct": -12.42,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 19,
+          "mean_predicted": 0.0746,
+          "mean_actual": 0.1053
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 313,
+          "mean_predicted": 0.1561,
+          "mean_actual": 0.3259
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 117,
+          "mean_predicted": 0.2427,
+          "mean_actual": 0.3333
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 35,
+          "mean_predicted": 0.357,
+          "mean_actual": 0.4
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 59,
+          "mean_predicted": 0.4428,
+          "mean_actual": 0.4746
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 48,
+          "mean_predicted": 0.5439,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 5,
+          "mean_predicted": 0.632,
+          "mean_actual": 0.8
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 4,
+          "mean_predicted": 0.7256,
+          "mean_actual": 0.75
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -514,7 +1063,7 @@
       "period": 9,
       "n_samples": 600,
       "default_rate_pct": 42.33,
-      "score_psi": 0.9482,
+      "score_psi": 1.112,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -522,7 +1071,50 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.513,
-      "auc_drop": 0.306,
+      "auc_drop": 0.242,
+      "gini": 0.026,
+      "ks": 0.0812,
+      "pr_auc": 0.4709,
+      "brier": 0.29845,
+      "predicted_default_rate_pct": 19.54,
+      "calibration_gap_pct": -22.79,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 86,
+          "mean_predicted": 0.0786,
+          "mean_actual": 0.407
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 249,
+          "mean_predicted": 0.1581,
+          "mean_actual": 0.4177
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 173,
+          "mean_predicted": 0.2342,
+          "mean_actual": 0.3931
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 85,
+          "mean_predicted": 0.3233,
+          "mean_actual": 0.4941
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 7,
+          "mean_predicted": 0.4426,
+          "mean_actual": 0.7143
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -577,7 +1169,7 @@
       "period": 10,
       "n_samples": 600,
       "default_rate_pct": 47.33,
-      "score_psi": 0.5813,
+      "score_psi": 0.5828,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -585,7 +1177,78 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5335,
-      "auc_drop": 0.2855,
+      "auc_drop": 0.2215,
+      "gini": 0.0669,
+      "ks": 0.083,
+      "pr_auc": 0.5166,
+      "brier": 0.34228,
+      "predicted_default_rate_pct": 16.9,
+      "calibration_gap_pct": -30.44,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 85,
+          "mean_predicted": 0.0814,
+          "mean_actual": 0.4471
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 366,
+          "mean_predicted": 0.1476,
+          "mean_actual": 0.4645
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 122,
+          "mean_predicted": 0.2372,
+          "mean_actual": 0.4918
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 19,
+          "mean_predicted": 0.3516,
+          "mean_actual": 0.5263
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2,
+          "mean_predicted": 0.4094,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 2,
+          "mean_predicted": 0.5689,
+          "mean_actual": 1.0
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1,
+          "mean_predicted": 0.6052,
+          "mean_actual": 1.0
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 2,
+          "mean_predicted": 0.7161,
+          "mean_actual": 0.5
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1,
+          "mean_predicted": 0.8397,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -640,7 +1303,7 @@
       "period": 11,
       "n_samples": 600,
       "default_rate_pct": 35.33,
-      "score_psi": 3.1062,
+      "score_psi": 3.3754,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -648,7 +1311,64 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5163,
-      "auc_drop": 0.3027,
+      "auc_drop": 0.2387,
+      "gini": 0.0326,
+      "ks": 0.0711,
+      "pr_auc": 0.3601,
+      "brier": 0.24053,
+      "predicted_default_rate_pct": 38.69,
+      "calibration_gap_pct": 3.35,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 2,
+          "mean_predicted": 0.0767,
+          "mean_actual": 1.0
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 39,
+          "mean_predicted": 0.1734,
+          "mean_actual": 0.2564
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 101,
+          "mean_predicted": 0.2617,
+          "mean_actual": 0.297
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 176,
+          "mean_predicted": 0.3481,
+          "mean_actual": 0.392
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 189,
+          "mean_predicted": 0.4472,
+          "mean_actual": 0.3492
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 74,
+          "mean_predicted": 0.5534,
+          "mean_actual": 0.4189
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 19,
+          "mean_predicted": 0.6325,
+          "mean_actual": 0.2105
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -703,7 +1423,7 @@
       "period": 12,
       "n_samples": 600,
       "default_rate_pct": 38.33,
-      "score_psi": 2.5782,
+      "score_psi": 2.5074,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -711,7 +1431,64 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5569,
-      "auc_drop": 0.2621,
+      "auc_drop": 0.1981,
+      "gini": 0.1138,
+      "ks": 0.1354,
+      "pr_auc": 0.4353,
+      "brier": 0.2421,
+      "predicted_default_rate_pct": 41.12,
+      "calibration_gap_pct": 2.79,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 9,
+          "mean_predicted": 0.0916,
+          "mean_actual": 0.3333
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 62,
+          "mean_predicted": 0.1488,
+          "mean_actual": 0.2903
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 48,
+          "mean_predicted": 0.2483,
+          "mean_actual": 0.25
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 115,
+          "mean_predicted": 0.3636,
+          "mean_actual": 0.4261
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 184,
+          "mean_predicted": 0.4514,
+          "mean_actual": 0.375
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 159,
+          "mean_predicted": 0.5375,
+          "mean_actual": 0.4277
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 23,
+          "mean_predicted": 0.6272,
+          "mean_actual": 0.4783
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -766,7 +1543,7 @@
       "period": 13,
       "n_samples": 600,
       "default_rate_pct": 41.33,
-      "score_psi": 1.7956,
+      "score_psi": 1.67,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -774,7 +1551,71 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5542,
-      "auc_drop": 0.2648,
+      "auc_drop": 0.2008,
+      "gini": 0.1085,
+      "ks": 0.1066,
+      "pr_auc": 0.4741,
+      "brier": 0.25253,
+      "predicted_default_rate_pct": 35.75,
+      "calibration_gap_pct": -5.59,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 25,
+          "mean_predicted": 0.0813,
+          "mean_actual": 0.48
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 65,
+          "mean_predicted": 0.1501,
+          "mean_actual": 0.3231
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 91,
+          "mean_predicted": 0.2588,
+          "mean_actual": 0.3736
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 225,
+          "mean_predicted": 0.3477,
+          "mean_actual": 0.3867
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 71,
+          "mean_predicted": 0.4462,
+          "mean_actual": 0.507
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 101,
+          "mean_predicted": 0.5483,
+          "mean_actual": 0.4158
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 21,
+          "mean_predicted": 0.6254,
+          "mean_actual": 0.7143
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 1,
+          "mean_predicted": 0.7206,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -829,7 +1670,7 @@
       "period": 14,
       "n_samples": 600,
       "default_rate_pct": 44.33,
-      "score_psi": 1.8723,
+      "score_psi": 3.2517,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -837,7 +1678,57 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5405,
-      "auc_drop": 0.2785,
+      "auc_drop": 0.2146,
+      "gini": 0.0809,
+      "ks": 0.0968,
+      "pr_auc": 0.4648,
+      "brier": 0.29665,
+      "predicted_default_rate_pct": 22.21,
+      "calibration_gap_pct": -22.12,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 7,
+          "mean_predicted": 0.0924,
+          "mean_actual": 0.4286
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 297,
+          "mean_predicted": 0.1855,
+          "mean_actual": 0.3973
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 255,
+          "mean_predicted": 0.2495,
+          "mean_actual": 0.5059
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 39,
+          "mean_predicted": 0.333,
+          "mean_actual": 0.3846
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 1,
+          "mean_predicted": 0.4117,
+          "mean_actual": 0.0
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 1,
+          "mean_predicted": 0.5074,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -892,7 +1783,7 @@
       "period": 15,
       "n_samples": 600,
       "default_rate_pct": 47.33,
-      "score_psi": 1.0176,
+      "score_psi": 1.4452,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -900,7 +1791,50 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5144,
-      "auc_drop": 0.3046,
+      "auc_drop": 0.2406,
+      "gini": 0.0288,
+      "ks": 0.0459,
+      "pr_auc": 0.4991,
+      "brier": 0.37318,
+      "predicted_default_rate_pct": 12.11,
+      "calibration_gap_pct": -35.23,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 214,
+          "mean_predicted": 0.086,
+          "mean_actual": 0.472
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 353,
+          "mean_predicted": 0.1288,
+          "mean_actual": 0.4646
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 27,
+          "mean_predicted": 0.238,
+          "mean_actual": 0.5185
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 4,
+          "mean_predicted": 0.3704,
+          "mean_actual": 1.0
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2,
+          "mean_predicted": 0.4284,
+          "mean_actual": 0.5
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -955,7 +1889,7 @@
       "period": 16,
       "n_samples": 600,
       "default_rate_pct": 42.33,
-      "score_psi": 1.4465,
+      "score_psi": 1.5225,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -963,7 +1897,64 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5122,
-      "auc_drop": 0.3068,
+      "auc_drop": 0.2428,
+      "gini": 0.0244,
+      "ks": 0.0511,
+      "pr_auc": 0.4464,
+      "brier": 0.27857,
+      "predicted_default_rate_pct": 25.58,
+      "calibration_gap_pct": -16.75,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 18,
+          "mean_predicted": 0.0831,
+          "mean_actual": 0.3333
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 166,
+          "mean_predicted": 0.1579,
+          "mean_actual": 0.4036
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 230,
+          "mean_predicted": 0.2489,
+          "mean_actual": 0.4391
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 146,
+          "mean_predicted": 0.3407,
+          "mean_actual": 0.4315
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 30,
+          "mean_predicted": 0.4387,
+          "mean_actual": 0.3
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 8,
+          "mean_predicted": 0.546,
+          "mean_actual": 0.75
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 2,
+          "mean_predicted": 0.6302,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -1018,7 +2009,7 @@
       "period": 17,
       "n_samples": 600,
       "default_rate_pct": 37.33,
-      "score_psi": 0.9918,
+      "score_psi": 1.0738,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 20,
@@ -1026,7 +2017,64 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5003,
-      "auc_drop": 0.3187,
+      "auc_drop": 0.2548,
+      "gini": 0.0005,
+      "ks": 0.0811,
+      "pr_auc": 0.4091,
+      "brier": 0.26686,
+      "predicted_default_rate_pct": 20.81,
+      "calibration_gap_pct": -16.52,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 40,
+          "mean_predicted": 0.0801,
+          "mean_actual": 0.425
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 248,
+          "mean_predicted": 0.1449,
+          "mean_actual": 0.371
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 234,
+          "mean_predicted": 0.2384,
+          "mean_actual": 0.3462
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 46,
+          "mean_predicted": 0.3409,
+          "mean_actual": 0.4348
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 27,
+          "mean_predicted": 0.4282,
+          "mean_actual": 0.3704
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_predicted": 0.5168,
+          "mean_actual": 0.75
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1,
+          "mean_predicted": 0.6507,
+          "mean_actual": 1.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -1081,7 +2129,7 @@
       "period": 18,
       "n_samples": 600,
       "default_rate_pct": 32.33,
-      "score_psi": 1.8888,
+      "score_psi": 1.7339,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -1089,7 +2137,71 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.5907,
-      "auc_drop": 0.2283,
+      "auc_drop": 0.1643,
+      "gini": 0.1814,
+      "ks": 0.1906,
+      "pr_auc": 0.4203,
+      "brier": 0.24201,
+      "predicted_default_rate_pct": 43.74,
+      "calibration_gap_pct": 11.41,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 14,
+          "mean_predicted": 0.0847,
+          "mean_actual": 0.2143
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_predicted": 0.1512,
+          "mean_actual": 0.2537
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 111,
+          "mean_predicted": 0.2467,
+          "mean_actual": 0.2883
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 61,
+          "mean_predicted": 0.342,
+          "mean_actual": 0.1803
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 58,
+          "mean_predicted": 0.4496,
+          "mean_actual": 0.2241
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 123,
+          "mean_predicted": 0.5568,
+          "mean_actual": 0.4146
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 153,
+          "mean_predicted": 0.6464,
+          "mean_actual": 0.3725
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 13,
+          "mean_predicted": 0.7272,
+          "mean_actual": 0.7692
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -1144,7 +2256,7 @@
       "period": 19,
       "n_samples": 600,
       "default_rate_pct": 27.33,
-      "score_psi": 0.3349,
+      "score_psi": 0.2582,
       "score_alert": "red",
       "n_features_amber": 20,
       "n_features_red": 19,
@@ -1152,7 +2264,64 @@
       "auc_alert": "amber",
       "overall_alert": "red",
       "auc": 0.6144,
-      "auc_drop": 0.2046,
+      "auc_drop": 0.1407,
+      "gini": 0.2287,
+      "ks": 0.2655,
+      "pr_auc": 0.4011,
+      "brier": 0.20116,
+      "predicted_default_rate_pct": 17.09,
+      "calibration_gap_pct": -10.24,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 188,
+          "mean_predicted": 0.0766,
+          "mean_actual": 0.234
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 258,
+          "mean_predicted": 0.1523,
+          "mean_actual": 0.186
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 99,
+          "mean_predicted": 0.2474,
+          "mean_actual": 0.4545
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 18,
+          "mean_predicted": 0.3378,
+          "mean_actual": 0.4444
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 19,
+          "mean_predicted": 0.4387,
+          "mean_actual": 0.4211
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 15,
+          "mean_predicted": 0.5397,
+          "mean_actual": 0.6667
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 3,
+          "mean_predicted": 0.622,
+          "mean_actual": 0.3333
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",
@@ -1207,7 +2376,7 @@
       "period": 20,
       "n_samples": 600,
       "default_rate_pct": 22.33,
-      "score_psi": 0.2199,
+      "score_psi": 0.1664,
       "score_alert": "amber",
       "n_features_amber": 19,
       "n_features_red": 19,
@@ -1215,7 +2384,78 @@
       "auc_alert": "amber",
       "overall_alert": "amber",
       "auc": 0.7063,
-      "auc_drop": 0.1126,
+      "auc_drop": 0.0487,
+      "gini": 0.4127,
+      "ks": 0.3543,
+      "pr_auc": 0.4254,
+      "brier": 0.15601,
+      "predicted_default_rate_pct": 24.43,
+      "calibration_gap_pct": 2.1,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 91,
+          "mean_predicted": 0.0732,
+          "mean_actual": 0.0989
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 240,
+          "mean_predicted": 0.1396,
+          "mean_actual": 0.1375
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 114,
+          "mean_predicted": 0.2401,
+          "mean_actual": 0.193
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 32,
+          "mean_predicted": 0.3388,
+          "mean_actual": 0.4375
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 33,
+          "mean_predicted": 0.4601,
+          "mean_actual": 0.303
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 59,
+          "mean_predicted": 0.5476,
+          "mean_actual": 0.4746
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 23,
+          "mean_predicted": 0.6458,
+          "mean_actual": 0.6522
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 7,
+          "mean_predicted": 0.7226,
+          "mean_actual": 0.4286
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 1,
+          "mean_predicted": 0.8006,
+          "mean_actual": 0.0
+        }
+      ],
       "top_drifting": [
         {
           "name": "EDUCATION",

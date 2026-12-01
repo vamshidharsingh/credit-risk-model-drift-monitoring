@@ -133,8 +133,8 @@ def run_freddie_benchmark(
     first_X = X.loc[first_mask]
     first_y = y.loc[first_mask]
     _, first_metrics = score_period(gbm_model, first_X, first_y)
-    reference_auc = first_metrics.auc
-    print(f"  GBM AUC on first monitoring year ({first_mon}): {reference_auc:.4f}")
+    deployment_auc = first_metrics.auc
+    print(f"  GBM AUC on first monitoring year ({first_mon}): {deployment_auc:.4f}")
 
     # Step 5: Drift replay
     print(f"\n[5/6] Running drift replay through {len(split.monitoring_years)} monitoring years...")
@@ -145,7 +145,7 @@ def run_freddie_benchmark(
         year_col="origination_year",
         reference_years=list(split.reference_years),
         monitoring_years=list(split.monitoring_years),
-        reference_auc=reference_auc,
+        deployment_auc=deployment_auc,
         prepare_fn=prepare_freddie_features,
     )
     elapsed = time.time() - t0
@@ -240,7 +240,7 @@ def run_freddie_benchmark(
             "monitoring": list(split.monitoring_years),
             "final_eval": list(split.final_eval_years),
         },
-        "baseline_reference_auc": reference_auc,
+        "deployment_auc": deployment_auc,
         "drift_results": [r.summary_dict() for r in drift_results],
         "strategies": {s.name: s.to_dict() for s in strategies},
     }

@@ -5,14 +5,14 @@
       "name": "never",
       "n_retrains": 0,
       "n_attempts": 0,
-      "mean_monitoring_auc": 0.7513,
-      "final_mean_auc": 0.7441,
+      "mean_monitoring_auc": 0.8155,
+      "final_mean_auc": 0.7504,
       "periods": [
         {
           "period": 1996,
           "n_samples": 39744,
           "default_rate_pct": 8.13,
-          "auc": 0.944,
+          "auc": 0.9533,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -26,7 +26,7 @@
           "period": 1997,
           "n_samples": 38823,
           "default_rate_pct": 7.2,
-          "auc": 0.8686,
+          "auc": 0.9597,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -40,7 +40,7 @@
           "period": 1998,
           "n_samples": 36018,
           "default_rate_pct": 7.7,
-          "auc": 0.7237,
+          "auc": 0.9528,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -54,7 +54,7 @@
           "period": 1999,
           "n_samples": 37097,
           "default_rate_pct": 7.67,
-          "auc": 0.6307,
+          "auc": 0.9423,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -68,7 +68,7 @@
           "period": 2000,
           "n_samples": 37600,
           "default_rate_pct": 6.31,
-          "auc": 0.6125,
+          "auc": 0.9285,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -82,7 +82,7 @@
           "period": 2001,
           "n_samples": 37323,
           "default_rate_pct": 5.85,
-          "auc": 0.7694,
+          "auc": 0.9259,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -96,7 +96,7 @@
           "period": 2002,
           "n_samples": 45184,
           "default_rate_pct": 6.44,
-          "auc": 0.8944,
+          "auc": 0.9193,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -110,7 +110,7 @@
           "period": 2003,
           "n_samples": 59119,
           "default_rate_pct": 7.62,
-          "auc": 0.9012,
+          "auc": 0.9061,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -124,7 +124,7 @@
           "period": 2004,
           "n_samples": 71283,
           "default_rate_pct": 9.26,
-          "auc": 0.8748,
+          "auc": 0.8843,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -138,7 +138,7 @@
           "period": 2005,
           "n_samples": 84436,
           "default_rate_pct": 13.19,
-          "auc": 0.8241,
+          "auc": 0.835,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -152,7 +152,7 @@
           "period": 2006,
           "n_samples": 86570,
           "default_rate_pct": 22.28,
-          "auc": 0.7828,
+          "auc": 0.7902,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -166,7 +166,7 @@
           "period": 2007,
           "n_samples": 88270,
           "default_rate_pct": 27.54,
-          "auc": 0.7357,
+          "auc": 0.7507,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -180,7 +180,7 @@
           "period": 2008,
           "n_samples": 61636,
           "default_rate_pct": 21.25,
-          "auc": 0.7185,
+          "auc": 0.7331,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -194,7 +194,7 @@
           "period": 2009,
           "n_samples": 36636,
           "default_rate_pct": 8.39,
-          "auc": 0.6187,
+          "auc": 0.645,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -208,7 +208,7 @@
           "period": 2010,
           "n_samples": 39913,
           "default_rate_pct": 4.9,
-          "auc": 0.5987,
+          "auc": 0.6296,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -222,7 +222,7 @@
           "period": 2011,
           "n_samples": 45628,
           "default_rate_pct": 3.64,
-          "auc": 0.6799,
+          "auc": 0.7097,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -236,7 +236,7 @@
           "period": 2012,
           "n_samples": 38889,
           "default_rate_pct": 3.28,
-          "auc": 0.7147,
+          "auc": 0.7554,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -250,7 +250,7 @@
           "period": 2013,
           "n_samples": 40416,
           "default_rate_pct": 3.07,
-          "auc": 0.728,
+          "auc": 0.7581,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -264,7 +264,7 @@
           "period": 2014,
           "n_samples": 45962,
           "default_rate_pct": 3.51,
-          "auc": 0.718,
+          "auc": 0.7477,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -278,7 +278,7 @@
           "period": 2015,
           "n_samples": 55421,
           "default_rate_pct": 3.85,
-          "auc": 0.716,
+          "auc": 0.7426,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -292,7 +292,7 @@
           "period": 2016,
           "n_samples": 56789,
           "default_rate_pct": 3.86,
-          "auc": 0.7281,
+          "auc": 0.7556,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -306,7 +306,7 @@
           "period": 2017,
           "n_samples": 56079,
           "default_rate_pct": 4.3,
-          "auc": 0.7378,
+          "auc": 0.7691,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -320,7 +320,7 @@
           "period": 2018,
           "n_samples": 54195,
           "default_rate_pct": 4.65,
-          "auc": 0.7597,
+          "auc": 0.7635,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -337,7 +337,7 @@
           "period": 2019,
           "n_samples": 45671,
           "default_rate_pct": 3.9,
-          "auc": 0.7366,
+          "auc": 0.7348,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -351,7 +351,7 @@
           "period": 2020,
           "n_samples": 36464,
           "default_rate_pct": 2.58,
-          "auc": 0.7596,
+          "auc": 0.7697,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -365,7 +365,7 @@
           "period": 2021,
           "n_samples": 45074,
           "default_rate_pct": 2.61,
-          "auc": 0.7362,
+          "auc": 0.7467,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -381,14 +381,14 @@
       "name": "scheduled",
       "n_retrains": 13,
       "n_attempts": 17,
-      "mean_monitoring_auc": 0.8246,
-      "final_mean_auc": 0.9251,
+      "mean_monitoring_auc": 0.874,
+      "final_mean_auc": 0.9218,
       "periods": [
         {
           "period": 1996,
           "n_samples": 39744,
           "default_rate_pct": 8.13,
-          "auc": 0.944,
+          "auc": 0.9533,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -402,7 +402,7 @@
           "period": 1997,
           "n_samples": 38823,
           "default_rate_pct": 7.2,
-          "auc": 0.8686,
+          "auc": 0.9597,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -416,7 +416,7 @@
           "period": 1998,
           "n_samples": 36018,
           "default_rate_pct": 7.7,
-          "auc": 0.7237,
+          "auc": 0.9528,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -430,7 +430,7 @@
           "period": 1999,
           "n_samples": 37097,
           "default_rate_pct": 7.67,
-          "auc": 0.6307,
+          "auc": 0.9423,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -444,7 +444,7 @@
           "period": 2000,
           "n_samples": 37600,
           "default_rate_pct": 6.31,
-          "auc": 0.6125,
+          "auc": 0.9285,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -458,7 +458,7 @@
           "period": 2001,
           "n_samples": 37323,
           "default_rate_pct": 5.85,
-          "auc": 0.7694,
+          "auc": 0.9259,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -472,7 +472,7 @@
           "period": 2002,
           "n_samples": 45184,
           "default_rate_pct": 6.44,
-          "auc": 0.8944,
+          "auc": 0.9193,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -486,9 +486,11 @@
           "period": 2003,
           "n_samples": 59119,
           "default_rate_pct": 7.62,
-          "auc": 0.9,
-          "champion": "gbm_FY1993-1995",
+          "auc": 0.9061,
+          "champion": "gradient_boosting",
           "training_years": [
+            1991,
+            1992,
             1993,
             1994,
             1995
@@ -498,7 +500,7 @@
           "period": 2004,
           "n_samples": 71283,
           "default_rate_pct": 9.26,
-          "auc": 0.9043,
+          "auc": 0.9054,
           "champion": "gbm_FY1994-1996",
           "training_years": [
             1994,
@@ -510,19 +512,19 @@
           "period": 2005,
           "n_samples": 84436,
           "default_rate_pct": 13.19,
-          "auc": 0.8537,
-          "champion": "gbm_FY1995-1997",
+          "auc": 0.8542,
+          "champion": "gbm_FY1994-1996",
           "training_years": [
+            1994,
             1995,
-            1996,
-            1997
+            1996
           ]
         },
         {
           "period": 2006,
           "n_samples": 86570,
           "default_rate_pct": 22.28,
-          "auc": 0.7949,
+          "auc": 0.7938,
           "champion": "gbm_FY1996-1998",
           "training_years": [
             1996,
@@ -534,7 +536,7 @@
           "period": 2007,
           "n_samples": 88270,
           "default_rate_pct": 27.54,
-          "auc": 0.7093,
+          "auc": 0.7228,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -546,7 +548,7 @@
           "period": 2008,
           "n_samples": 61636,
           "default_rate_pct": 21.25,
-          "auc": 0.7096,
+          "auc": 0.7027,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -558,7 +560,7 @@
           "period": 2009,
           "n_samples": 36636,
           "default_rate_pct": 8.39,
-          "auc": 0.6332,
+          "auc": 0.5967,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -570,7 +572,7 @@
           "period": 2010,
           "n_samples": 39913,
           "default_rate_pct": 4.9,
-          "auc": 0.6329,
+          "auc": 0.6559,
           "champion": "gbm_FY2000-2002",
           "training_years": [
             2000,
@@ -582,7 +584,7 @@
           "period": 2011,
           "n_samples": 45628,
           "default_rate_pct": 3.64,
-          "auc": 0.7617,
+          "auc": 0.7784,
           "champion": "gbm_FY2001-2003",
           "training_years": [
             2001,
@@ -594,7 +596,7 @@
           "period": 2012,
           "n_samples": 38889,
           "default_rate_pct": 3.28,
-          "auc": 0.8923,
+          "auc": 0.9166,
           "champion": "gbm_FY2002-2004",
           "training_years": [
             2002,
@@ -606,7 +608,7 @@
           "period": 2013,
           "n_samples": 40416,
           "default_rate_pct": 3.07,
-          "auc": 0.9464,
+          "auc": 0.937,
           "champion": "gbm_FY2003-2005",
           "training_years": [
             2003,
@@ -618,7 +620,7 @@
           "period": 2014,
           "n_samples": 45962,
           "default_rate_pct": 3.51,
-          "auc": 0.9557,
+          "auc": 0.9455,
           "champion": "gbm_FY2004-2006",
           "training_years": [
             2004,
@@ -630,7 +632,7 @@
           "period": 2015,
           "n_samples": 55421,
           "default_rate_pct": 3.85,
-          "auc": 0.9582,
+          "auc": 0.9509,
           "champion": "gbm_FY2005-2007",
           "training_years": [
             2005,
@@ -642,19 +644,19 @@
           "period": 2016,
           "n_samples": 56789,
           "default_rate_pct": 3.86,
-          "auc": 0.9624,
-          "champion": "gbm_FY2005-2007",
+          "auc": 0.9538,
+          "champion": "gbm_FY2006-2008",
           "training_years": [
-            2005,
             2006,
-            2007
+            2007,
+            2008
           ]
         },
         {
           "period": 2017,
           "n_samples": 56079,
           "default_rate_pct": 4.3,
-          "auc": 0.9619,
+          "auc": 0.9568,
           "champion": "gbm_FY2007-2009",
           "training_years": [
             2007,
@@ -666,12 +668,12 @@
           "period": 2018,
           "n_samples": 54195,
           "default_rate_pct": 4.65,
-          "auc": 0.9451,
-          "champion": "gbm_FY2007-2009",
+          "auc": 0.9442,
+          "champion": "gbm_FY2008-2010",
           "training_years": [
-            2007,
             2008,
-            2009
+            2009,
+            2010
           ]
         }
       ],
@@ -684,12 +686,12 @@
             1995
           ],
           "comparison_year": 1996,
-          "champion_auc": 0.944,
-          "challenger_auc": 0.9522,
-          "auc_diff": 0.0081,
-          "ci_lo": 0.0059,
-          "ci_hi": 0.0103,
-          "promoted": true
+          "champion_auc": 0.9533,
+          "challenger_auc": 0.9548,
+          "auc_diff": 0.0014,
+          "ci_lo": 0.0004,
+          "ci_hi": 0.0029,
+          "promoted": false
         },
         {
           "period": 2003,
@@ -699,11 +701,11 @@
             1996
           ],
           "comparison_year": 1997,
-          "champion_auc": 0.912,
-          "challenger_auc": 0.962,
-          "auc_diff": 0.0501,
-          "ci_lo": 0.0458,
-          "ci_hi": 0.055,
+          "champion_auc": 0.9597,
+          "challenger_auc": 0.9653,
+          "auc_diff": 0.0056,
+          "ci_lo": 0.0044,
+          "ci_hi": 0.0068,
           "promoted": true
         },
         {
@@ -714,12 +716,12 @@
             1997
           ],
           "comparison_year": 1998,
-          "champion_auc": 0.9362,
-          "challenger_auc": 0.9601,
-          "auc_diff": 0.024,
-          "ci_lo": 0.0222,
-          "ci_hi": 0.026,
-          "promoted": true
+          "champion_auc": 0.9605,
+          "challenger_auc": 0.9633,
+          "auc_diff": 0.0028,
+          "ci_lo": 0.0017,
+          "ci_hi": 0.0039,
+          "promoted": false
         },
         {
           "period": 2005,
@@ -729,11 +731,11 @@
             1998
           ],
           "comparison_year": 1999,
-          "champion_auc": 0.9476,
-          "challenger_auc": 0.9683,
-          "auc_diff": 0.0205,
-          "ci_lo": 0.0187,
-          "ci_hi": 0.0223,
+          "champion_auc": 0.9511,
+          "challenger_auc": 0.9585,
+          "auc_diff": 0.0074,
+          "ci_lo": 0.0054,
+          "ci_hi": 0.0092,
           "promoted": true
         },
         {
@@ -744,11 +746,11 @@
             1999
           ],
           "comparison_year": 2000,
-          "champion_auc": 0.959,
-          "challenger_auc": 0.9716,
-          "auc_diff": 0.0125,
-          "ci_lo": 0.0105,
-          "ci_hi": 0.0146,
+          "champion_auc": 0.9486,
+          "challenger_auc": 0.9542,
+          "auc_diff": 0.0056,
+          "ci_lo": 0.0041,
+          "ci_hi": 0.0071,
           "promoted": true
         },
         {
@@ -759,11 +761,11 @@
             2000
           ],
           "comparison_year": 2001,
-          "champion_auc": 0.9562,
-          "challenger_auc": 0.9545,
-          "auc_diff": -0.0018,
-          "ci_lo": -0.0033,
-          "ci_hi": -0.0003,
+          "champion_auc": 0.9453,
+          "challenger_auc": 0.9465,
+          "auc_diff": 0.0011,
+          "ci_lo": -0.0002,
+          "ci_hi": 0.0024,
           "promoted": false
         },
         {
@@ -774,11 +776,11 @@
             2001
           ],
           "comparison_year": 2002,
-          "champion_auc": 0.9364,
-          "challenger_auc": 0.9388,
-          "auc_diff": 0.0025,
-          "ci_lo": 0.0004,
-          "ci_hi": 0.0044,
+          "champion_auc": 0.933,
+          "challenger_auc": 0.9374,
+          "auc_diff": 0.0045,
+          "ci_lo": 0.0027,
+          "ci_hi": 0.0062,
           "promoted": false
         },
         {
@@ -789,11 +791,11 @@
             2002
           ],
           "comparison_year": 2003,
-          "champion_auc": 0.9096,
-          "challenger_auc": 0.9395,
-          "auc_diff": 0.0299,
-          "ci_lo": 0.0273,
-          "ci_hi": 0.032,
+          "champion_auc": 0.9101,
+          "challenger_auc": 0.9337,
+          "auc_diff": 0.0235,
+          "ci_lo": 0.0216,
+          "ci_hi": 0.0257,
           "promoted": true
         },
         {
@@ -804,11 +806,11 @@
             2003
           ],
           "comparison_year": 2004,
-          "champion_auc": 0.9078,
-          "challenger_auc": 0.9489,
-          "auc_diff": 0.0411,
-          "ci_lo": 0.0393,
-          "ci_hi": 0.0429,
+          "champion_auc": 0.9044,
+          "challenger_auc": 0.9445,
+          "auc_diff": 0.0399,
+          "ci_lo": 0.0382,
+          "ci_hi": 0.0415,
           "promoted": true
         },
         {
@@ -819,11 +821,11 @@
             2004
           ],
           "comparison_year": 2005,
-          "champion_auc": 0.9051,
-          "challenger_auc": 0.9336,
-          "auc_diff": 0.0286,
-          "ci_lo": 0.0275,
-          "ci_hi": 0.0297,
+          "champion_auc": 0.8984,
+          "challenger_auc": 0.9335,
+          "auc_diff": 0.0351,
+          "ci_lo": 0.034,
+          "ci_hi": 0.0363,
           "promoted": true
         },
         {
@@ -834,11 +836,11 @@
             2005
           ],
           "comparison_year": 2006,
-          "champion_auc": 0.9114,
-          "challenger_auc": 0.9414,
-          "auc_diff": 0.0301,
-          "ci_lo": 0.029,
-          "ci_hi": 0.0311,
+          "champion_auc": 0.9192,
+          "challenger_auc": 0.9379,
+          "auc_diff": 0.0187,
+          "ci_lo": 0.0178,
+          "ci_hi": 0.0194,
           "promoted": true
         },
         {
@@ -849,11 +851,11 @@
             2006
           ],
           "comparison_year": 2007,
-          "champion_auc": 0.9274,
-          "challenger_auc": 0.9374,
-          "auc_diff": 0.01,
-          "ci_lo": 0.0094,
-          "ci_hi": 0.0106,
+          "champion_auc": 0.9249,
+          "challenger_auc": 0.9331,
+          "auc_diff": 0.0082,
+          "ci_lo": 0.0078,
+          "ci_hi": 0.0087,
           "promoted": true
         },
         {
@@ -864,11 +866,11 @@
             2007
           ],
           "comparison_year": 2008,
-          "champion_auc": 0.9332,
-          "challenger_auc": 0.9421,
-          "auc_diff": 0.0088,
+          "champion_auc": 0.9278,
+          "challenger_auc": 0.9366,
+          "auc_diff": 0.0087,
           "ci_lo": 0.0081,
-          "ci_hi": 0.0096,
+          "ci_hi": 0.0094,
           "promoted": true
         },
         {
@@ -879,12 +881,12 @@
             2008
           ],
           "comparison_year": 2009,
-          "champion_auc": 0.942,
-          "challenger_auc": 0.9466,
-          "auc_diff": 0.0046,
-          "ci_lo": 0.0037,
-          "ci_hi": 0.0055,
-          "promoted": false
+          "champion_auc": 0.9293,
+          "challenger_auc": 0.9378,
+          "auc_diff": 0.0084,
+          "ci_lo": 0.0075,
+          "ci_hi": 0.0096,
+          "promoted": true
         },
         {
           "period": 2016,
@@ -894,11 +896,11 @@
             2009
           ],
           "comparison_year": 2010,
-          "champion_auc": 0.9419,
-          "challenger_auc": 0.9552,
-          "auc_diff": 0.0133,
-          "ci_lo": 0.011,
-          "ci_hi": 0.0161,
+          "champion_auc": 0.9371,
+          "challenger_auc": 0.9449,
+          "auc_diff": 0.0077,
+          "ci_lo": 0.0061,
+          "ci_hi": 0.0092,
           "promoted": true
         },
         {
@@ -909,12 +911,12 @@
             2010
           ],
           "comparison_year": 2011,
-          "champion_auc": 0.9526,
-          "challenger_auc": 0.9562,
-          "auc_diff": 0.0036,
-          "ci_lo": 0.0019,
-          "ci_hi": 0.0053,
-          "promoted": false
+          "champion_auc": 0.9413,
+          "challenger_auc": 0.9479,
+          "auc_diff": 0.0066,
+          "ci_lo": 0.0051,
+          "ci_hi": 0.0079,
+          "promoted": true
         },
         {
           "period": 2018,
@@ -924,11 +926,11 @@
             2011
           ],
           "comparison_year": 2012,
-          "champion_auc": 0.9508,
-          "challenger_auc": 0.9599,
-          "auc_diff": 0.0091,
-          "ci_lo": 0.0069,
-          "ci_hi": 0.0111,
+          "champion_auc": 0.9482,
+          "challenger_auc": 0.9537,
+          "auc_diff": 0.0056,
+          "ci_lo": 0.0037,
+          "ci_hi": 0.0073,
           "promoted": true
         }
       ],
@@ -937,7 +939,7 @@
           "period": 2019,
           "n_samples": 45671,
           "default_rate_pct": 3.9,
-          "auc": 0.9202,
+          "auc": 0.9196,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -949,7 +951,7 @@
           "period": 2020,
           "n_samples": 36464,
           "default_rate_pct": 2.58,
-          "auc": 0.9436,
+          "auc": 0.9435,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -961,7 +963,7 @@
           "period": 2021,
           "n_samples": 45074,
           "default_rate_pct": 2.61,
-          "auc": 0.9114,
+          "auc": 0.9022,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -973,16 +975,16 @@
     },
     {
       "name": "drift_triggered",
-      "n_retrains": 9,
-      "n_attempts": 13,
-      "mean_monitoring_auc": 0.8215,
-      "final_mean_auc": 0.9251,
+      "n_retrains": 12,
+      "n_attempts": 14,
+      "mean_monitoring_auc": 0.8723,
+      "final_mean_auc": 0.9218,
       "periods": [
         {
           "period": 1996,
           "n_samples": 39744,
           "default_rate_pct": 8.13,
-          "auc": 0.944,
+          "auc": 0.9533,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -996,7 +998,7 @@
           "period": 1997,
           "n_samples": 38823,
           "default_rate_pct": 7.2,
-          "auc": 0.8686,
+          "auc": 0.9597,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1010,7 +1012,7 @@
           "period": 1998,
           "n_samples": 36018,
           "default_rate_pct": 7.7,
-          "auc": 0.7237,
+          "auc": 0.9528,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1024,7 +1026,7 @@
           "period": 1999,
           "n_samples": 37097,
           "default_rate_pct": 7.67,
-          "auc": 0.6307,
+          "auc": 0.9423,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1038,7 +1040,7 @@
           "period": 2000,
           "n_samples": 37600,
           "default_rate_pct": 6.31,
-          "auc": 0.6125,
+          "auc": 0.9285,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1052,7 +1054,7 @@
           "period": 2001,
           "n_samples": 37323,
           "default_rate_pct": 5.85,
-          "auc": 0.7694,
+          "auc": 0.9259,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1066,7 +1068,7 @@
           "period": 2002,
           "n_samples": 45184,
           "default_rate_pct": 6.44,
-          "auc": 0.8944,
+          "auc": 0.9193,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1080,7 +1082,7 @@
           "period": 2003,
           "n_samples": 59119,
           "default_rate_pct": 7.62,
-          "auc": 0.9012,
+          "auc": 0.9061,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1094,7 +1096,7 @@
           "period": 2004,
           "n_samples": 71283,
           "default_rate_pct": 9.26,
-          "auc": 0.8748,
+          "auc": 0.8843,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1108,7 +1110,7 @@
           "period": 2005,
           "n_samples": 84436,
           "default_rate_pct": 13.19,
-          "auc": 0.8241,
+          "auc": 0.835,
           "champion": "gradient_boosting",
           "training_years": [
             1991,
@@ -1122,21 +1124,19 @@
           "period": 2006,
           "n_samples": 86570,
           "default_rate_pct": 22.28,
-          "auc": 0.7828,
-          "champion": "gradient_boosting",
+          "auc": 0.7938,
+          "champion": "gbm_FY1996-1998",
           "training_years": [
-            1991,
-            1992,
-            1993,
-            1994,
-            1995
+            1996,
+            1997,
+            1998
           ]
         },
         {
           "period": 2007,
           "n_samples": 88270,
           "default_rate_pct": 27.54,
-          "auc": 0.7093,
+          "auc": 0.7228,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -1148,7 +1148,7 @@
           "period": 2008,
           "n_samples": 61636,
           "default_rate_pct": 21.25,
-          "auc": 0.7096,
+          "auc": 0.7027,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -1160,7 +1160,7 @@
           "period": 2009,
           "n_samples": 36636,
           "default_rate_pct": 8.39,
-          "auc": 0.6332,
+          "auc": 0.5967,
           "champion": "gbm_FY1997-1999",
           "training_years": [
             1997,
@@ -1172,7 +1172,7 @@
           "period": 2010,
           "n_samples": 39913,
           "default_rate_pct": 4.9,
-          "auc": 0.6329,
+          "auc": 0.6559,
           "champion": "gbm_FY2000-2002",
           "training_years": [
             2000,
@@ -1184,7 +1184,7 @@
           "period": 2011,
           "n_samples": 45628,
           "default_rate_pct": 3.64,
-          "auc": 0.7617,
+          "auc": 0.7784,
           "champion": "gbm_FY2001-2003",
           "training_years": [
             2001,
@@ -1196,7 +1196,7 @@
           "period": 2012,
           "n_samples": 38889,
           "default_rate_pct": 3.28,
-          "auc": 0.8923,
+          "auc": 0.9166,
           "champion": "gbm_FY2002-2004",
           "training_years": [
             2002,
@@ -1208,7 +1208,7 @@
           "period": 2013,
           "n_samples": 40416,
           "default_rate_pct": 3.07,
-          "auc": 0.9464,
+          "auc": 0.937,
           "champion": "gbm_FY2003-2005",
           "training_years": [
             2003,
@@ -1220,7 +1220,7 @@
           "period": 2014,
           "n_samples": 45962,
           "default_rate_pct": 3.51,
-          "auc": 0.9557,
+          "auc": 0.9455,
           "champion": "gbm_FY2004-2006",
           "training_years": [
             2004,
@@ -1232,7 +1232,7 @@
           "period": 2015,
           "n_samples": 55421,
           "default_rate_pct": 3.85,
-          "auc": 0.9582,
+          "auc": 0.9509,
           "champion": "gbm_FY2005-2007",
           "training_years": [
             2005,
@@ -1244,19 +1244,19 @@
           "period": 2016,
           "n_samples": 56789,
           "default_rate_pct": 3.86,
-          "auc": 0.9624,
-          "champion": "gbm_FY2005-2007",
+          "auc": 0.9538,
+          "champion": "gbm_FY2006-2008",
           "training_years": [
-            2005,
             2006,
-            2007
+            2007,
+            2008
           ]
         },
         {
           "period": 2017,
           "n_samples": 56079,
           "default_rate_pct": 4.3,
-          "auc": 0.9619,
+          "auc": 0.9568,
           "champion": "gbm_FY2007-2009",
           "training_years": [
             2007,
@@ -1268,16 +1268,31 @@
           "period": 2018,
           "n_samples": 54195,
           "default_rate_pct": 4.65,
-          "auc": 0.9451,
-          "champion": "gbm_FY2007-2009",
+          "auc": 0.9442,
+          "champion": "gbm_FY2008-2010",
           "training_years": [
-            2007,
             2008,
-            2009
+            2009,
+            2010
           ]
         }
       ],
       "retrain_events": [
+        {
+          "period": 2005,
+          "training_years": [
+            1996,
+            1997,
+            1998
+          ],
+          "comparison_year": 1999,
+          "champion_auc": 0.9423,
+          "challenger_auc": 0.9585,
+          "auc_diff": 0.0163,
+          "ci_lo": 0.0138,
+          "ci_hi": 0.0187,
+          "promoted": true
+        },
         {
           "period": 2006,
           "training_years": [
@@ -1286,11 +1301,11 @@
             1999
           ],
           "comparison_year": 2000,
-          "champion_auc": 0.6125,
-          "challenger_auc": 0.9716,
-          "auc_diff": 0.3586,
-          "ci_lo": 0.3436,
-          "ci_hi": 0.3727,
+          "champion_auc": 0.9486,
+          "challenger_auc": 0.9542,
+          "auc_diff": 0.0056,
+          "ci_lo": 0.0041,
+          "ci_hi": 0.0071,
           "promoted": true
         },
         {
@@ -1301,11 +1316,11 @@
             2000
           ],
           "comparison_year": 2001,
-          "champion_auc": 0.9562,
-          "challenger_auc": 0.9545,
-          "auc_diff": -0.0018,
-          "ci_lo": -0.0033,
-          "ci_hi": -0.0003,
+          "champion_auc": 0.9453,
+          "challenger_auc": 0.9465,
+          "auc_diff": 0.0011,
+          "ci_lo": -0.0002,
+          "ci_hi": 0.0024,
           "promoted": false
         },
         {
@@ -1316,11 +1331,11 @@
             2001
           ],
           "comparison_year": 2002,
-          "champion_auc": 0.9364,
-          "challenger_auc": 0.9388,
-          "auc_diff": 0.0025,
-          "ci_lo": 0.0004,
-          "ci_hi": 0.0044,
+          "champion_auc": 0.933,
+          "challenger_auc": 0.9374,
+          "auc_diff": 0.0045,
+          "ci_lo": 0.0027,
+          "ci_hi": 0.0062,
           "promoted": false
         },
         {
@@ -1331,11 +1346,11 @@
             2002
           ],
           "comparison_year": 2003,
-          "champion_auc": 0.9096,
-          "challenger_auc": 0.9395,
-          "auc_diff": 0.0299,
-          "ci_lo": 0.0273,
-          "ci_hi": 0.032,
+          "champion_auc": 0.9101,
+          "challenger_auc": 0.9337,
+          "auc_diff": 0.0235,
+          "ci_lo": 0.0216,
+          "ci_hi": 0.0257,
           "promoted": true
         },
         {
@@ -1346,11 +1361,11 @@
             2003
           ],
           "comparison_year": 2004,
-          "champion_auc": 0.9078,
-          "challenger_auc": 0.9489,
-          "auc_diff": 0.0411,
-          "ci_lo": 0.0393,
-          "ci_hi": 0.0429,
+          "champion_auc": 0.9044,
+          "challenger_auc": 0.9445,
+          "auc_diff": 0.0399,
+          "ci_lo": 0.0382,
+          "ci_hi": 0.0415,
           "promoted": true
         },
         {
@@ -1361,11 +1376,11 @@
             2004
           ],
           "comparison_year": 2005,
-          "champion_auc": 0.9051,
-          "challenger_auc": 0.9336,
-          "auc_diff": 0.0286,
-          "ci_lo": 0.0275,
-          "ci_hi": 0.0297,
+          "champion_auc": 0.8984,
+          "challenger_auc": 0.9335,
+          "auc_diff": 0.0351,
+          "ci_lo": 0.034,
+          "ci_hi": 0.0363,
           "promoted": true
         },
         {
@@ -1376,11 +1391,11 @@
             2005
           ],
           "comparison_year": 2006,
-          "champion_auc": 0.9114,
-          "challenger_auc": 0.9414,
-          "auc_diff": 0.0301,
-          "ci_lo": 0.029,
-          "ci_hi": 0.0311,
+          "champion_auc": 0.9192,
+          "challenger_auc": 0.9379,
+          "auc_diff": 0.0187,
+          "ci_lo": 0.0178,
+          "ci_hi": 0.0194,
           "promoted": true
         },
         {
@@ -1391,11 +1406,11 @@
             2006
           ],
           "comparison_year": 2007,
-          "champion_auc": 0.9274,
-          "challenger_auc": 0.9374,
-          "auc_diff": 0.01,
-          "ci_lo": 0.0094,
-          "ci_hi": 0.0106,
+          "champion_auc": 0.9249,
+          "challenger_auc": 0.9331,
+          "auc_diff": 0.0082,
+          "ci_lo": 0.0078,
+          "ci_hi": 0.0087,
           "promoted": true
         },
         {
@@ -1406,11 +1421,11 @@
             2007
           ],
           "comparison_year": 2008,
-          "champion_auc": 0.9332,
-          "challenger_auc": 0.9421,
-          "auc_diff": 0.0088,
+          "champion_auc": 0.9278,
+          "challenger_auc": 0.9366,
+          "auc_diff": 0.0087,
           "ci_lo": 0.0081,
-          "ci_hi": 0.0096,
+          "ci_hi": 0.0094,
           "promoted": true
         },
         {
@@ -1421,12 +1436,12 @@
             2008
           ],
           "comparison_year": 2009,
-          "champion_auc": 0.942,
-          "challenger_auc": 0.9466,
-          "auc_diff": 0.0046,
-          "ci_lo": 0.0037,
-          "ci_hi": 0.0055,
-          "promoted": false
+          "champion_auc": 0.9293,
+          "challenger_auc": 0.9378,
+          "auc_diff": 0.0084,
+          "ci_lo": 0.0075,
+          "ci_hi": 0.0096,
+          "promoted": true
         },
         {
           "period": 2016,
@@ -1436,11 +1451,11 @@
             2009
           ],
           "comparison_year": 2010,
-          "champion_auc": 0.9419,
-          "challenger_auc": 0.9552,
-          "auc_diff": 0.0133,
-          "ci_lo": 0.011,
-          "ci_hi": 0.0161,
+          "champion_auc": 0.9371,
+          "challenger_auc": 0.9449,
+          "auc_diff": 0.0077,
+          "ci_lo": 0.0061,
+          "ci_hi": 0.0092,
           "promoted": true
         },
         {
@@ -1451,12 +1466,12 @@
             2010
           ],
           "comparison_year": 2011,
-          "champion_auc": 0.9526,
-          "challenger_auc": 0.9562,
-          "auc_diff": 0.0036,
-          "ci_lo": 0.0019,
-          "ci_hi": 0.0053,
-          "promoted": false
+          "champion_auc": 0.9413,
+          "challenger_auc": 0.9479,
+          "auc_diff": 0.0066,
+          "ci_lo": 0.0051,
+          "ci_hi": 0.0079,
+          "promoted": true
         },
         {
           "period": 2018,
@@ -1466,11 +1481,11 @@
             2011
           ],
           "comparison_year": 2012,
-          "champion_auc": 0.9508,
-          "challenger_auc": 0.9599,
-          "auc_diff": 0.0091,
-          "ci_lo": 0.0069,
-          "ci_hi": 0.0111,
+          "champion_auc": 0.9482,
+          "challenger_auc": 0.9537,
+          "auc_diff": 0.0056,
+          "ci_lo": 0.0037,
+          "ci_hi": 0.0073,
           "promoted": true
         }
       ],
@@ -1479,7 +1494,7 @@
           "period": 2019,
           "n_samples": 45671,
           "default_rate_pct": 3.9,
-          "auc": 0.9202,
+          "auc": 0.9196,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -1491,7 +1506,7 @@
           "period": 2020,
           "n_samples": 36464,
           "default_rate_pct": 2.58,
-          "auc": 0.9436,
+          "auc": 0.9435,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -1503,7 +1518,7 @@
           "period": 2021,
           "n_samples": 45074,
           "default_rate_pct": 2.61,
-          "auc": 0.9114,
+          "auc": 0.9022,
           "champion": "gbm_FY2009-2011",
           "training_years": [
             2009,
@@ -1516,22 +1531,22 @@
   ],
   "comparison": {
     "never": {
-      "mean_monitoring_auc": 0.7513,
-      "final_mean_auc": 0.7441,
+      "mean_monitoring_auc": 0.8155,
+      "final_mean_auc": 0.7504,
       "n_retrains": 0,
       "n_attempts": 0
     },
     "scheduled": {
-      "mean_monitoring_auc": 0.8246,
-      "final_mean_auc": 0.9251,
+      "mean_monitoring_auc": 0.874,
+      "final_mean_auc": 0.9218,
       "n_retrains": 13,
       "n_attempts": 17
     },
     "drift_triggered": {
-      "mean_monitoring_auc": 0.8215,
-      "final_mean_auc": 0.9251,
-      "n_retrains": 9,
-      "n_attempts": 13
+      "mean_monitoring_auc": 0.8723,
+      "final_mean_auc": 0.9218,
+      "n_retrains": 12,
+      "n_attempts": 14
     }
   }
 }
