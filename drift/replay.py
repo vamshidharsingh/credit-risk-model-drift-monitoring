@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 from collections.abc import Callable
 
@@ -49,10 +50,13 @@ def replay_monitoring(
     list[PeriodDriftResult]
         One result per monitoring year, in chronological order.
     """
-    # Prepare reference features (once)
+    # Prepare reference features (once). Two versions: the modelling frame,
+    # where numeric blanks are filled, and a drift frame where they are left
+    # as missing so PSI can count them as their own bin.
     ref_mask = df[year_col].isin(reference_years) & df["default"].notna()
     ref_df = df.loc[ref_mask]
     ref_X, ref_y, _, cat_cols, num_cols = prepare_fn(ref_df)
+    ref_X_drift = _unfilled(prepare_fn, ref_df, ref_X)
 
     # Score reference data to get reference score distribution
     ref_probs = _score_raw(model, ref_X)
@@ -76,8 +80,11 @@ def replay_monitoring(
         if len(np.unique(yr_y.dropna().values)) >= 2:
             yr_metrics = compute_metrics(yr_y.values, yr_probs)
 
-        # Feature drift vs reference
-        feature_drifts = compute_feature_drift(ref_X, yr_X, num_cols, cat_cols)
+        # Feature drift vs reference, on the unfilled frames
+        yr_X_drift = _unfilled(prepare_fn, yr_df, yr_X)
+        feature_drifts = compute_feature_drift(
+            ref_X_drift, yr_X_drift, num_cols, cat_cols,
+        )
 
         # Score drift vs reference
         score_psi = compute_psi_scores(ref_probs, yr_probs)
@@ -109,6 +116,19 @@ def replay_monitoring(
     return results
 
 
+def _unfilled(prepare_fn: Callable, df: pd.DataFrame, fallback: pd.DataFrame):
+    """The feature frame with numeric blanks left as missing, where supported.
+
+    Only the SBA preparation fills numeric blanks, so only it takes the flag.
+    Everything else already leaves them in place and is returned unchanged.
+    """
+    # Check the signature rather than catching TypeError, which would also
+    # swallow a genuine type error raised inside the preparation itself.
+    if "fill_numeric_na" in inspect.signature(prepare_fn).parameters:
+        return prepare_fn(df, fill_numeric_na=False)[0]
+    return fallback
+
+
 def _score_raw(model: TrainedModel, X: pd.DataFrame) -> np.ndarray:
     """Score a DataFrame with the model, applying rare-category grouping."""
     X_scored = X.copy()
@@ -123,8 +143,15 @@ def _score_raw(model: TrainedModel, X: pd.DataFrame) -> np.ndarray:
 def save_replay_results(
     results: list[PeriodDriftResult],
     filename: str = "sba_drift_replay.json",
+    held_out: list[PeriodDriftResult] | None = None,
 ) -> str:
-    """Save replay results to reports/ as JSON."""
+    """Save replay results to reports/ as JSON.
+
+    `held_out` carries the final evaluation periods, replayed for drift only.
+    They are stored separately from `periods` on purpose: measuring drift on
+    them is unsupervised and costs nothing, but they must not reach any
+    retraining decision or any headline count, or they stop being held out.
+    """
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     path = REPORTS_DIR / filename
 
@@ -132,6 +159,7 @@ def save_replay_results(
         "dataset": "sba",
         "n_periods": len(results),
         "periods": [r.summary_dict() for r in results],
+        "held_out_periods": [r.summary_dict() for r in (held_out or [])],
         "alert_summary": {
             "green": sum(1 for r in results if r.overall_alert == "green"),
             "amber": sum(1 for r in results if r.overall_alert == "amber"),

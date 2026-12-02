@@ -45,10 +45,18 @@ SBA_EXCLUDED_POST_ORIGINATION = ["SoldSecMrktInd"]
 SBA_DERIVED = ["sba_guaranteed_pct", "naics_sector"]
 
 
-def prepare_sba_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, list, list, list]:
+def prepare_sba_features(
+    df: pd.DataFrame, fill_numeric_na: bool = True,
+) -> tuple[pd.DataFrame, pd.Series, list, list, list]:
     """Prepare SBA features from labelled data.
 
     Returns (X, y, feature_names, categorical_cols, numeric_cols).
+
+    `fill_numeric_na` is True for modelling, where blanks become 0 and the
+    missing indicator carries the information. Drift monitoring passes False,
+    because filling first makes a blank interest rate look exactly like a 0%
+    one and hides the largest real shift in this dataset: the rate going from
+    never recorded to always recorded in FY2009.
     """
     out = df.copy()
 
@@ -77,9 +85,10 @@ def prepare_sba_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, lis
     X = out[feature_cols].copy()
 
     # Fill remaining NaN in numeric columns with 0 — missing indicators carry the info
-    for col in numeric_cols:
-        if col in X.columns:
-            X[col] = X[col].fillna(0)
+    if fill_numeric_na:
+        for col in numeric_cols:
+            if col in X.columns:
+                X[col] = X[col].fillna(0)
 
     y = out["default"].copy()
 

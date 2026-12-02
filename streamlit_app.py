@@ -772,6 +772,46 @@ def champion_label(name: str) -> str:
     return "Original baseline"
 
 
+def add_held_out_psi(fig, held_out, prefix=""):
+    """Append the held-back periods to a Score PSI chart, clearly marked.
+
+    Measuring drift on them is unsupervised, so it does not spend the hold-out:
+    no model is chosen and no retrain is triggered from these years. It does
+    put the most recent vintages on the chart, which is where a reader looks
+    first.
+    """
+    if not held_out:
+        return 0.0
+
+    xs = [p["period"] for p in held_out]
+    ys = [p["score_psi"] for p in held_out]
+    fig.add_trace(go.Scatter(
+        x=xs, y=ys,
+        mode="lines+markers",
+        name="Held back for final evaluation",
+        line=dict(color=CHART_PALETTE["highlight"], width=2.5, dash="dot"),
+        marker=dict(size=7, symbol="diamond", line=dict(width=1, color="white")),
+        hovertemplate=f"{prefix}%{{x}}<br>PSI: %{{y:.4f}}<br>held out<extra></extra>",
+    ))
+    fig.add_vrect(
+        x0=xs[0] - 0.5, x1=xs[-1] + 0.5,
+        fillcolor=CHART_PALETTE["highlight"], opacity=0.05, line_width=0,
+        annotation_text="held back", annotation_position="top right",
+        annotation=dict(font=dict(size=10, color=CHART_PALETTE["highlight"])),
+    )
+    # Enough bottom room for the axis title and the legend to sit clear of
+    # each other; the callers raise the chart height to match.
+    fig.update_layout(
+        showlegend=True,
+        legend=dict(
+            orientation="h", yanchor="top", y=-0.30, xanchor="center", x=0.5,
+            font=dict(size=11),
+        ),
+        margin_b=150,
+    )
+    return max(ys)
+
+
 CALIBRATION_CAPTION = (
     "Two different questions. AUC asks whether the model puts riskier borrowers "
     "above safer ones. Calibration asks whether a predicted 5% actually defaults "
@@ -937,130 +977,178 @@ tab_idx = 0
 # ============================================================================
 # TAB 1 — Overview
 # ============================================================================
+
+
+def render_overview(cfg):
+    """Headline view for one dataset. Both real books render through this."""
+    pl = cfg["periods"]
+    pre = cfg["prefix"]
+    n_periods = len(pl)
+    n_red = sum(1 for p in pl if p["overall_alert"] == "red")
+    n_amber = sum(1 for p in pl if p["overall_alert"] == "amber")
+    n_green = sum(1 for p in pl if p["overall_alert"] == "green")
+    total_loans = sum(p["n_samples"] for p in pl)
+    avg_def_rate = np.mean([p["default_rate_pct"] for p in pl])
+    baseline_auc = pl[0]["auc"] if pl else 0
+    latest_auc = pl[-1]["auc"] if pl else 0
+
+    st.markdown(
+        '<div class="hero-header">'
+        f'<div class="hero-title">{cfg["title"]}</div>'
+        '<div class="hero-subtitle">'
+        f"{pre}{pl[0]['period']} to {pre}{pl[-1]['period']} monitored against the "
+        f"{cfg['reference']} baseline · {total_loans:,} loans scored across these "
+        f"{n_periods} {cfg['period_word']} · {cfg['span']}"
+        "</div></div>",
+        unsafe_allow_html=True,
+    )
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        kpi_card("Periods", str(n_periods))
+    with c2:
+        kpi_card(
+            "Alerts",
+            f"{n_green}G / {n_amber}A / {n_red}R",
+            f"{n_red} of {n_periods} periods red",
+            "negative" if n_red else "neutral",
+            accent="red" if n_red else "green",
+        )
+    with c3:
+        kpi_card("Loans Scored", f"{total_loans:,}")
+
+    c4, c5, c6 = st.columns(3)
+    with c4:
+        kpi_card("Avg Default", f"{avg_def_rate:.1f}%", "", "neutral", accent="amber")
+    with c5:
+        kpi_card("Baseline AUC", f"{baseline_auc:.3f}", "at deployment", "neutral")
+    with c6:
+        auc_change = latest_auc - baseline_auc if baseline_auc and latest_auc else 0
+        kpi_card(
+            "Latest AUC", f"{latest_auc:.3f}", f"{auc_change:+.3f}",
+            "positive" if auc_change >= 0 else "negative",
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    col_left, col_right = st.columns([2, 1])
+
+    with col_left:
+        render_alert_timeline(pl, x_title=cfg["x_title"])
+
+    with col_right:
+        first_red = next((p["period"] for p in pl if p["overall_alert"] == "red"), None)
+        green_run = 0
+        for p_ in pl:
+            if p_["overall_alert"] != "green":
+                break
+            green_run += 1
+
+        if first_red is None:
+            alert_story = (
+                "The model's score distribution stays inside the green band in every "
+                "monitoring period, so no period is flagged."
+            )
+        else:
+            first_break = pl[green_run]
+            turn = (
+                f"crosses into amber in {pre}{first_break['period']} and turns red in "
+                f"{pre}{first_red}"
+                if first_break["overall_alert"] == "amber"
+                else f"turns red in {pre}{first_red}"
+            )
+            alert_story = (
+                f"The model's score distribution held inside the green band for the "
+                f"first {green_run} {cfg['period_word']}, against the "
+                f"{cfg['reference']} reference. It {turn}, then never comes back. "
+                f"{cfg['narrative']}"
+            )
+
+        st.markdown(
+            '<div class="summary-card">'
+            "<h4 style='margin:0 0 12px 0; font-size:1rem; color:#0f172a;'>Alert Summary</h4>"
+            "<div style='display:flex; gap:8px; flex-wrap:wrap;'>"
+            f'<span class="alert-badge alert-green">Green: {n_green}</span>'
+            f'<span class="alert-badge alert-amber">Amber: {n_amber}</span>'
+            f'<span class="alert-badge alert-red">Red: {n_red}</span>'
+            "</div>"
+            "<div style='margin-top:16px; font-size:0.85rem; color:#64748b;'>"
+            f"{alert_story}"
+            "</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    section_header("Default Rate Over Time", "", cfg["default_caption"])
+
+    fig_def = go.Figure()
+    fig_def.add_trace(go.Bar(
+        x=[p["period"] for p in pl],
+        y=[p["default_rate_pct"] for p in pl],
+        marker_color=BRAND,
+        marker_line=dict(width=0),
+        hovertemplate=(
+            f"{pre}%{{x}}<br>Default rate: %{{y:.1f}}%"
+            "<br>Loans: %{customdata:,}<extra></extra>"
+        ),
+        customdata=[p["n_samples"] for p in pl],
+    ))
+    fig_def.update_layout(xaxis_title=cfg["x_title"], yaxis_title="Default Rate (%)")
+    add_event_annotations(fig_def)
+    make_plotly_chart(fig_def, 360, title=f"Default Rate by {cfg['x_title']}")
+
+    st.markdown(f'<div class="chart-note">{cfg["default_note"]}</div>',
+                unsafe_allow_html=True)
+
+
+OVERVIEW_DATASETS = {}
+if has_sba:
+    OVERVIEW_DATASETS["SBA 7(a) small business"] = {
+        "title": "SBA 7(a) Loan Portfolio Drift Monitoring",
+        "periods": periods,
+        "prefix": "FY",
+        "x_title": "Fiscal Year",
+        "period_word": "years",
+        "reference": "FY1991 to 1995",
+        "span": "drawn from FY1991 to FY2021",
+        "narrative": "The housing boom, the 2007 to 2009 crisis and the tighter "
+                     "lending that followed all sit inside that run.",
+        "default_caption": "Percentage of loans charged off within 5 years, by fiscal "
+                           "year of approval",
+        "default_note": "Monitoring years only. The three held back years are lower "
+                        "again, and FY2020 and FY2021 lowest of all: see the note "
+                        "under Final Evaluation on the Strategy Comparison tab.",
+    }
+if has_freddie:
+    OVERVIEW_DATASETS["Freddie Mac mortgages"] = {
+        "title": "Freddie Mac SFLLD Mortgage Drift Monitoring",
+        "periods": freddie_drift_data["periods"],
+        "prefix": "",
+        "x_title": "Origination Year",
+        "period_word": "vintages",
+        "reference": "1999 to 2003",
+        "span": "24-month outcome window · default is 90+ days past due",
+        "narrative": "The crisis reshapes the book from the 2009 vintage onward.",
+        "default_caption": "Percentage of loans 90+ days past due or exiting with a "
+                           "credit related zero balance within 24 months, by "
+                           "origination year",
+        "default_note": "Monitoring vintages only. The 2021 to 2023 vintages are held "
+                        "back for final evaluation and are scored once, at the end.",
+    }
+
 with tabs[tab_idx]:
     tab_idx += 1
-    if has_sba:
-        n_periods = len(periods)
-        n_red = sum(1 for p in periods if p["overall_alert"] == "red")
-        n_amber = sum(1 for p in periods if p["overall_alert"] == "amber")
-        n_green = sum(1 for p in periods if p["overall_alert"] == "green")
-        total_loans = sum(p["n_samples"] for p in periods)
-        avg_def_rate = np.mean([p["default_rate_pct"] for p in periods])
-        baseline_auc = periods[0]["auc"] if periods else 0
-        latest_auc = periods[-1]["auc"] if periods else 0
-
-        st.markdown(
-            '<div class="hero-header">'
-            '<div class="hero-title">SBA 7(a) Loan Portfolio Drift Monitoring</div>'
-            '<div class="hero-subtitle">'
-            f"FY{periods[0]['period']} to FY{periods[-1]['period']} monitored against "
-            f"the FY1991 to 1995 baseline · {total_loans:,} loans scored across these "
-            f"{n_periods} years · drawn from FY1991 to FY2021"
-            "</div></div>",
-            unsafe_allow_html=True,
-        )
-
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            kpi_card("Periods", str(n_periods))
-        with c2:
-            kpi_card(
-                "Alerts",
-                f"{n_green}G / {n_amber}A / {n_red}R",
-                f"{n_red} of {n_periods} periods red",
-                "negative" if n_red else "neutral",
-                accent="red" if n_red else "green",
-            )
-        with c3:
-            kpi_card("Loans Scored", f"{total_loans:,}")
-
-        c4, c5, c6 = st.columns(3)
-        with c4:
-            kpi_card("Avg Default", f"{avg_def_rate:.1f}%", "", "neutral", accent="amber")
-        with c5:
-            auc_drop = latest_auc - baseline_auc if baseline_auc and latest_auc else 0
-            d_color = "positive" if auc_drop >= 0 else "negative"
-            kpi_card("Baseline AUC", f"{baseline_auc:.3f}", "", "neutral")
-        with c6:
-            kpi_card("Latest AUC", f"{latest_auc:.3f}", f"{auc_drop:+.3f}", d_color)
-
-        st.markdown("<br>", unsafe_allow_html=True)
-
-        col_left, col_right = st.columns([2, 1])
-
-        with col_left:
-            render_alert_timeline(periods)
-
-        with col_right:
-            first_red = next(
-                (p["period"] for p in periods if p["overall_alert"] == "red"), None
-            )
-            green_run = 0
-            for p_ in periods:
-                if p_["overall_alert"] != "green":
-                    break
-                green_run += 1
-            if first_red is None:
-                alert_story = (
-                    "The model's score distribution stays inside the green band in every "
-                    "monitoring period, so no period is flagged."
-                )
-            else:
-                first_break = periods[green_run]
-                amber_clause = (
-                    f"crosses into amber in FY{first_break['period']} and turns red in "
-                    f"FY{first_red}"
-                    if first_break["overall_alert"] == "amber"
-                    else f"turns red in FY{first_red}"
-                )
-                alert_story = (
-                    f"The model's score distribution held inside the green band for the "
-                    f"first {green_run} years, against the FY1991 to 1995 reference. It "
-                    f"{amber_clause}, then never comes back, through the housing boom, "
-                    "the 2007 to 2009 crisis and the tighter lending that followed."
-                )
-            st.markdown(
-                '<div class="summary-card">'
-                "<h4 style='margin:0 0 12px 0; font-size:1rem; color:#0f172a;'>Alert Summary</h4>"
-                f"<div style='display:flex; gap:8px; flex-wrap:wrap;'>"
-                f'<span class="alert-badge alert-green">Green: {n_green}</span>'
-                f'<span class="alert-badge alert-amber">Amber: {n_amber}</span>'
-                f'<span class="alert-badge alert-red">Red: {n_red}</span>'
-                "</div>"
-                "<div style='margin-top:16px; font-size:0.85rem; color:#64748b;'>"
-                f"{alert_story}"
-                "</div>"
-                "</div>",
-                unsafe_allow_html=True,
-            )
-
-        section_header("Default Rate Over Time", "", "Percentage of loans charged off within 5 years, by fiscal year of approval")
-
-        fig_def = go.Figure()
-        fig_def.add_trace(go.Bar(
-            x=[p["period"] for p in periods],
-            y=[p["default_rate_pct"] for p in periods],
-            marker_color=BRAND,
-            marker_line=dict(width=0),
-            hovertemplate="FY%{x}<br>Default rate: %{y:.1f}%<br>Loans: %{customdata:,}<extra></extra>",
-            customdata=[p["n_samples"] for p in periods],
-        ))
-        fig_def.update_layout(
-            xaxis_title="Fiscal Year",
-            yaxis_title="Default Rate (%)",
-        )
-        add_event_annotations(fig_def)
-        make_plotly_chart(fig_def, 360, title="Default Rate by Fiscal Year")
-
-        st.markdown(
-            f'<div class="chart-note">Monitoring years only, FY{periods[0]["period"]} '
-            f'to FY{periods[-1]["period"]}. The three held back years are lower again, '
-            "and FY2020 and FY2021 lowest of all: see the note under Final Evaluation "
-            "on the Strategy Comparison tab for why.</div>",
-            unsafe_allow_html=True,
-        )
+    if not OVERVIEW_DATASETS:
+        st.info("No dataset processed yet. Run a pipeline to see Overview results.")
     else:
-        st.info("SBA data not yet processed. Run the pipeline to see Overview results.")
+        names = list(OVERVIEW_DATASETS)
+        chosen = names[0]
+        if len(names) > 1:
+            chosen = st.radio(
+                "Dataset", names, horizontal=True, label_visibility="collapsed",
+                key="overview_dataset",
+            )
+        render_overview(OVERVIEW_DATASETS[chosen])
 
 # ============================================================================
 # TAB 2 — Drift Analysis
@@ -1092,14 +1180,16 @@ with tabs[tab_idx]:
             fill="tozeroy",
             fillcolor="rgba(30,64,175,0.06)",
         ))
-        max_psi = max(score_psis) * 1.1
+        sba_held = drift_data.get("held_out_periods", [])
+        held_max = add_held_out_psi(fig_psi, sba_held, prefix="FY")
+        max_psi = max(max(score_psis), held_max) * 1.1
         add_alert_bands(fig_psi, ALERT_GREEN_SCORE_PSI, ALERT_AMBER_SCORE_PSI, max_psi)
         fig_psi.update_layout(
             xaxis_title="Fiscal Year",
             yaxis_title="Population Stability Index",
         )
         add_event_annotations(fig_psi)
-        make_plotly_chart(fig_psi, 400, title="Score PSI with Alert Bands")
+        make_plotly_chart(fig_psi, 480 if sba_held else 400, title="Score PSI with Alert Bands")
 
         section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
 
@@ -1120,6 +1210,7 @@ with tabs[tab_idx]:
         )
 
         aucs = [p["auc"] for p in periods]
+        baseline_auc = periods[0]["auc"] if periods else 0
         fig_auc_base = go.Figure()
         fig_auc_base.add_trace(go.Scatter(
             x=years,
@@ -1370,14 +1461,16 @@ if has_freddie:
             fill="tozeroy",
             fillcolor="rgba(30,64,175,0.06)",
         ))
-        max_fm_psi = max(fm_score_psis) * 1.1
+        fm_held = freddie_drift_data.get("held_out_periods", [])
+        fm_held_max = add_held_out_psi(fig_fm_psi, fm_held)
+        max_fm_psi = max(max(fm_score_psis), fm_held_max) * 1.1
         add_alert_bands(fig_fm_psi, ALERT_GREEN_SCORE_PSI, ALERT_AMBER_SCORE_PSI, max_fm_psi)
         fig_fm_psi.update_layout(
             xaxis_title="Origination Year",
             yaxis_title="Population Stability Index",
         )
         add_event_annotations(fig_fm_psi)
-        make_plotly_chart(fig_fm_psi, 400, title="Score PSI with Alert Bands")
+        make_plotly_chart(fig_fm_psi, 480 if fm_held else 400, title="Score PSI with Alert Bands")
 
         section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
         fm_z, fm_feats, _ = build_heatmap_data(fm_periods)

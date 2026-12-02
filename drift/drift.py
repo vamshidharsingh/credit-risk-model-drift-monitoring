@@ -28,43 +28,73 @@ def compute_psi_numeric(
     n_bins: int = PSI_BINS,
     floor: float = PSI_FLOOR,
 ) -> float:
-    """PSI for a numeric feature.
+    """PSI for a numeric feature, with missing values as their own bin.
 
-    Uses quantile-based bins from the reference distribution. For features
-    with few unique values (binary indicators, small integers), falls back
-    to value-based binning so that shifts from all-1 to mixed 0/1 are detected.
+    Quantile bins are cut on the reference distribution. Features with few
+    unique values (binary indicators, small integers) fall back to value-based
+    binning, so a shift from all-1 to mixed 0/1 is detected rather than lost
+    to a collapsed quantile grid.
+
+    Missing is a bin, not a row to discard. "This field was never recorded and
+    now always is" is one of the largest real shifts a feature can undergo,
+    and it is invisible if the blanks are dropped before binning.
     """
-    ref = np.asarray(reference, dtype=float)
-    cur = np.asarray(current, dtype=float)
-    ref = ref[~np.isnan(ref)]
-    cur = cur[~np.isnan(cur)]
+    ref_all = np.asarray(reference, dtype=float)
+    cur_all = np.asarray(current, dtype=float)
 
-    if len(ref) == 0 or len(cur) == 0:
+    n_ref, n_cur = len(ref_all), len(cur_all)
+    if n_ref == 0 or n_cur == 0:
         return 0.0
+
+    # Missing gets a bin of its own rather than being dropped. A field that was
+    # blank for every loan and is now always recorded has moved as far as a
+    # field can, and dropping the blanks hides exactly that. It also keeps a
+    # blank distinct from a real zero, which matters for a rate or an amount.
+    ref_missing = float(np.isnan(ref_all).mean())
+    cur_missing = float(np.isnan(cur_all).mean())
+
+    ref = ref_all[~np.isnan(ref_all)]
+    cur = cur_all[~np.isnan(cur_all)]
+
+    psi = 0.0
+    if ref_missing > 0 or cur_missing > 0:
+        r = max(ref_missing, floor)
+        c = max(cur_missing, floor)
+        psi += (c - r) * np.log(c / r)
+
+    # Everything below is the observed part of each distribution, weighted by
+    # how much of that distribution is actually observed, so the missing bin
+    # and the value bins together sum to one.
+    if len(ref) == 0 or len(cur) == 0:
+        return float(psi)
+
+    ref_weight = len(ref) / n_ref
+    cur_weight = len(cur) / n_cur
 
     n_unique_ref = len(np.unique(ref))
 
     if n_unique_ref <= n_bins:
         all_vals = np.unique(np.concatenate([ref, cur]))
         if len(all_vals) < 2:
-            return 0.0
-        ref_pcts = np.array([max(float(np.mean(ref == v)), floor) for v in all_vals])
-        cur_pcts = np.array([max(float(np.mean(cur == v)), floor) for v in all_vals])
-        return float(np.sum((cur_pcts - ref_pcts) * np.log(cur_pcts / ref_pcts)))
+            return float(psi)
+        ref_pcts = np.array([float(np.mean(ref == v)) for v in all_vals]) * ref_weight
+        cur_pcts = np.array([float(np.mean(cur == v)) for v in all_vals]) * cur_weight
+    else:
+        quantiles = np.linspace(0, 100, n_bins + 1)
+        bin_edges = np.unique(np.percentile(ref, quantiles))
+        if len(bin_edges) < 2:
+            return float(psi)
+        bin_edges[0] = -np.inf
+        bin_edges[-1] = np.inf
+        ref_counts = np.histogram(ref, bins=bin_edges)[0]
+        cur_counts = np.histogram(cur, bins=bin_edges)[0]
+        ref_pcts = ref_counts / max(ref_counts.sum(), 1) * ref_weight
+        cur_pcts = cur_counts / max(cur_counts.sum(), 1) * cur_weight
 
-    quantiles = np.linspace(0, 100, n_bins + 1)
-    bin_edges = np.unique(np.percentile(ref, quantiles))
-
-    if len(bin_edges) < 2:
-        return 0.0
-
-    ref_counts = np.histogram(ref, bins=bin_edges)[0]
-    cur_counts = np.histogram(cur, bins=bin_edges)[0]
-
-    ref_pct = np.maximum(ref_counts / max(ref_counts.sum(), 1), floor)
-    cur_pct = np.maximum(cur_counts / max(cur_counts.sum(), 1), floor)
-
-    return float(np.sum((cur_pct - ref_pct) * np.log(cur_pct / ref_pct)))
+    ref_pcts = np.maximum(ref_pcts, floor)
+    cur_pcts = np.maximum(cur_pcts, floor)
+    psi += float(np.sum((cur_pcts - ref_pcts) * np.log(cur_pcts / ref_pcts)))
+    return float(psi)
 
 
 def compute_psi_categorical(

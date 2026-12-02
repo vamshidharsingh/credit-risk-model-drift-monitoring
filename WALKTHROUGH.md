@@ -163,7 +163,13 @@ Three implementation details that matter, and the first one is the whole ballgam
 - **Numeric features use quantile bins** for the same reason, so skewed distributions like loan amount do not end up with nine empty bins and one full one.
 - **Features with 10 or fewer distinct values use value based bins.** This sounds minor and is not. `interest_rate_missing` is 1 for every single reference loan. Quantile binning collapses on a constant column and reports no drift forever, silently missing the largest real signal in the dataset.
 
-One honest limit of PSI as implemented: when a bin empties out completely the share is floored at 0.0001 to keep the logarithm finite, which caps any single bin's contribution. With ten bins that puts a ceiling near 18.4 on the statistic. Values up at that ceiling mean "these two distributions barely overlap", not a magnitude you should read literally.
+A fourth detail, which took two attempts to get right: **missing values get a bin of their own.**
+
+The first version dropped blanks before binning. That sounds harmless and throws away the biggest real signal in the SBA data, because "this field was never recorded and now always is" is exactly the kind of shift PSI exists to catch, and it cannot be seen if the blanks are gone. Worse, the modelling frame fills numeric blanks with 0 so the gradient booster can bin a column that is empty in the reference years — which means a missing interest rate and a genuine 0% rate looked identical to the drift code.
+
+Both are fixed. Missing is its own bin and contributes to the sum, and feature drift is now measured on the frame *before* that fill, so a blank is a blank. The model still sees the filled version; only the monitoring sees the raw one.
+
+One honest limit remains, and it is a property of PSI rather than of this implementation: when a bin empties out completely the share is floored at 0.0001 to keep the logarithm finite, which caps any single bin's contribution. With ten bins that puts a ceiling near 18.4 on the statistic. A value at that ceiling means "these two distributions barely overlap", not a magnitude to read literally. Giving missing its own bin makes the number more honest; it does not and cannot remove the ceiling.
 
 ### Kolmogorov Smirnov and chi-square
 
@@ -307,6 +313,16 @@ Across 20 synthetic periods of injected drift the alerts come back **1 green, 2 
 | P20 | 0.5, lowest of the recovery phase | 0.1664 | amber |
 
 Drift is injected deliberately and at known strength, so a working detector should stay quiet at the mildest level, escalate as the injection grows, and come back down as it is wound off. It does exactly that: green at 0.1, amber at 0.2, red from 0.3 through the severe phase, and back to amber by the final recovery period. That round trip is the sanity check the benchmark exists for.
+
+### Monitoring the years you held back
+
+The final evaluation years are scored exactly once by a model that was already fixed, which is what makes them a fair test. That rule is about *model selection*: nothing about those years may influence which model you end up with.
+
+Measuring drift on them breaks none of it. PSI needs no labels and chooses nothing, so the drift replay runs across the held-back years as well and the dashboard plots them on the Score PSI charts as a separate, marked series. The retraining policies still iterate only the monitoring window, so no challenger is ever trained or promoted because of a held-back year.
+
+The practical gain is that the most recent vintages, the ones carrying COVID and the 2022 rate rises, appear on the chart a reader looks at first, instead of being invisible until the final evaluation table.
+
+It was worth doing. On SBA the held-back years are red at 1.31, 1.58 and 1.79, so drift keeps widening through the pandemic and the untouched model ends further from the book than at any monitored point. Freddie Mac shows the more interesting shape: 2021 red at 1.33, then 2022 and 2023 back to amber at 0.23 and 0.16. The mortgage book lurches on the COVID vintages and then settles towards the reference as rates normalise. A monitoring window that stopped at 2020 would have caught the lurch and missed the recovery, which is the half that tells you whether to act.
 
 ## 12. Reading the dashboard
 

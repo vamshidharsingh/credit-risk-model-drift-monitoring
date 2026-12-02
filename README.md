@@ -52,6 +52,8 @@ Watch calibration next to accuracy, not instead of it. The sharpest failure in t
 
 ## Dashboard tour
 
+The Overview carries a dataset switch, so the headline view can be either book. Everything below is the small business side; the mortgage side has the same screens.
+
 ### Drift analysis
 
 ![Drift Analysis screen showing Population Stability Index over time with green, amber and red alert bands](docs/images/dashboard_drift_analysis.png)
@@ -80,9 +82,11 @@ The two retraining policies track each other closely and finish in the same plac
 
 ### Drift was flagged before the losses arrived
 
-![Line chart of Population Stability Index from 1996 to 2018 against green, amber and red bands. The index stays near zero until 2003, then climbs past the red threshold and peaks at 1.66 in 2012](docs/images/chart_score_psi_over_time.png)
+![Line chart of Population Stability Index from 1996 to 2021 against green, amber and red bands. The index stays near zero until 2003, climbs past the red threshold and peaks at 1.66 in 2012, with the held back years shown as a separate dotted series](docs/images/chart_score_psi_over_time.png)
 
 The score distribution sat flat in the green band for eight years, tipped to amber in FY2004 and crossed the red line in FY2005, two years before the crisis peaked. It never came back. A team watching this chart had a dated, unambiguous signal while there was still time to act.
+
+The dotted series at the right is the three years held back for final evaluation. Measuring drift on them spends nothing, because the statistic needs no labels and picks no model, and it shows drift still widening through the pandemic rather than settling.
 
 ### What actually drifted
 
@@ -126,9 +130,10 @@ flowchart LR
 
 - **Labels respect the outcome window.** An SBA loan needs five years before anyone knows whether it was charged off, so a model retrained in FY2005 may only use loans approved up to FY2000. Nothing is trained on information that did not exist yet.
 - **The split is fixed before anything runs.** The first five usable years train the baseline, the last three are held back and scored exactly once, and everything in between is monitoring.
-- **Drift is measured three ways.** Population Stability Index on the score and on every feature, Kolmogorov Smirnov for numeric features, and chi-square for categorical ones. One of them sets the period's alert: a period turns red when the score PSI passes 0.25. Feature drift and any fall in AUC are reported next to it so a reviewer can see why, but they do not change the colour.
+- **Drift is measured three ways.** Population Stability Index on the score and on every feature, Kolmogorov Smirnov for numeric features, and chi-square for categorical ones. All bins are cut on the reference distribution, and missing values get a bin of their own rather than being dropped. One of them sets the period's alert: a period turns red when the score PSI passes 0.25. Feature drift and any fall in AUC are reported next to it so a reviewer can see why, but they do not change the colour.
 - **A new model has to earn its place.** Each challenger is trained on a rolling three year window and only replaces the champion if it beats it by at least 0.005 AUC and the 200 round bootstrap interval for that gain stays above zero. The year they are compared on is always one the champion was never trained on, otherwise the champion is scored on data it has already seen and the challenger is rejected unfairly.
 - **Ranking and calibration are tracked separately.** Each period records AUC, Gini and KS for how well the model separates good from bad, and the predicted against actual default rate plus a Brier score for whether its probabilities are still set at the right level. A model can keep its ranking while its probabilities drift, and only the second set of numbers shows it.
+- **Drift is tracked on the held back years too, without spending them.** PSI needs no labels and selects nothing, so the replay covers the final evaluation years and the dashboard shows them as a separate marked series. The retraining policies never see them, so those years remain scored exactly once by an already fixed model.
 - **Results are written to JSON, and the dashboard only reads them.** The app never retrains, so what you see is exactly what the pipeline produced.
 
 <details>
@@ -146,7 +151,7 @@ flowchart LR
 | Final evaluation | Last 3 usable years, scored once |
 | Rolling retrain window | 3 years |
 | Promotion threshold | 0.005 AUC **and** a 200 round bootstrap interval above zero |
-| PSI bins | 10, cut on the reference quantiles for both features and scores |
+| PSI bins | 10, cut on the reference quantiles for both features and scores, with missing as an extra bin |
 | Alert rule | Score PSI only: green below 0.10, amber 0.10 to 0.25, red above 0.25 |
 | Rare category grouping | Categories below 0.5% of the training window are folded into Other, fitted inside each cross validation fold |
 | Cost assumption | A missed default is treated as 5 times more costly than a false alarm |

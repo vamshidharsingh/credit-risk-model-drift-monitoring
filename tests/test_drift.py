@@ -50,6 +50,48 @@ class TestPSINumeric:
         assert compute_psi_numeric(ref, cur) == 0.0
 
 
+class TestPSIMissingValues:
+    """Missing is a bin, not rows to throw away."""
+
+    def test_a_field_that_stops_being_blank_registers_as_drift(self):
+        rng = np.random.default_rng(1)
+        ref = np.full(5_000, np.nan)              # never recorded
+        cur = rng.normal(7.5, 1.5, 5_000)         # always recorded
+        assert compute_psi_numeric(ref, cur) > 1.0
+
+    def test_a_field_that_starts_being_blank_registers_too(self):
+        rng = np.random.default_rng(1)
+        ref = rng.normal(7.5, 1.5, 5_000)
+        cur = np.full(5_000, np.nan)
+        assert compute_psi_numeric(ref, cur) > 1.0
+
+    def test_a_partial_change_in_missingness_registers(self):
+        rng = np.random.default_rng(2)
+        vals = rng.normal(0, 1, 10_000)
+        ref = vals.copy()
+        ref[:5_000] = np.nan                      # 50% blank
+        cur = vals.copy()
+        cur[:500] = np.nan                        # 5% blank
+        assert compute_psi_numeric(ref, cur) > 0.25
+
+    def test_identical_missingness_adds_nothing(self):
+        rng = np.random.default_rng(3)
+        x = rng.normal(0, 1, 10_000)
+        x[:2_000] = np.nan
+        assert compute_psi_numeric(x, x) == pytest.approx(0, abs=0.01)
+
+    def test_a_blank_is_not_treated_as_a_zero(self):
+        """The reason the fill matters: 0 and 'not recorded' are different."""
+        rng = np.random.default_rng(4)
+        ref = np.full(4_000, np.nan)
+        blank_vs_values = compute_psi_numeric(ref, rng.normal(7.5, 1.5, 4_000))
+        zeros_vs_values = compute_psi_numeric(
+            np.zeros(4_000), rng.normal(7.5, 1.5, 4_000),
+        )
+        assert blank_vs_values > 0 and zeros_vs_values > 0
+        assert blank_vs_values != zeros_vs_values
+
+
 class TestPSICategorical:
     def test_identical_is_zero(self):
         s = pd.Series(["A"] * 500 + ["B"] * 500)

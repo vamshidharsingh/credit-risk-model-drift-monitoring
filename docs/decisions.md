@@ -177,7 +177,7 @@ replaced it reported 9 green / 1 amber / 13 red, but on equal-width score bins
 that could barely measure anything. These are the figures on quantile bins — see
 Stage 5.
 **Key findings:**
-- **Dominant drift driver:** `interest_rate_missing`. Interest rate was 100% missing for every loan through FY2008, 11% missing in FY2009, and fully populated from FY2010 onward. `FixedorVariableInterestInd` and `InitialInterestRate` show the same step. These saturate the PSI floor near 18.4, which means "these distributions barely overlap", not a magnitude to read literally.
+- **Dominant drift driver:** `interest_rate_missing`. Interest rate was 100% missing for every loan through FY2008, 11% missing in FY2009, and fully populated from FY2010 onward. `FixedorVariableInterestInd` (18.0) and `InitialInterestRate` (9.2) show the same step. The first two sit at the PSI floor's ceiling near 18.4, which means "these distributions barely overlap", not a magnitude to read literally. `InitialInterestRate` was 15.1 before missing values were given their own bin; with the blanks counted properly rather than collapsed onto a fake 0, the figure halves and reflects a real distribution shift instead of a binning artefact.
 - **Score PSI timeline:** 0.0152 at FY1996 (green), 0.1397 at FY2004 (amber), 0.2582 at FY2005 (red), peaking at 1.6570 at FY2012.
 - **Crisis spike:** Default rates jump from 6–8% (FY1996–2004) to 21–28% (FY2006–2008), then drop to 3–5% (FY2010–2018).
 - **Model degradation:** GBM AUC falls from 0.9533 (FY1996) to a low of 0.6296 (FY2010), recovering to 0.7635 by FY2018.
@@ -390,3 +390,56 @@ against actual default rate over time on every dataset.
 discarded. Discrimination and calibration fail independently: a model can hold
 its ranking while its probabilities drift far from reality, and a lender
 pricing off those probabilities would never see it in AUC.
+
+## Stage 6: Client follow-ups, 2 December 2026
+
+### Missing values get their own PSI bin
+**Decision:** `compute_psi_numeric` counts missing as a bin of its own instead
+of dropping those rows, and feature drift is computed on the feature frame
+*before* numeric blanks are filled with 0. `prepare_sba_features` takes
+`fill_numeric_na`, which the replay passes as False.
+
+**Reason:** Two separate problems. Dropping blanks meant "this field was never
+recorded and now always is" — the largest genuine shift in the SBA data —
+contributed nothing to the numeric PSI, and the signal survived only through
+the separate `interest_rate_missing` indicator. And filling blanks with 0
+before measuring made a missing interest rate indistinguishable from a 0%
+one, which also left the reference column constant and pushed the value-based
+binning path into a degenerate state.
+
+**Known limit, stated rather than hidden:** this does not remove the ceiling
+near 18.4. Any category present in one period and absent in the next still
+has its share floored at 0.0001 to keep the logarithm finite, and with ten
+bins that caps the statistic. A value at the ceiling means "these two
+distributions barely overlap", not a magnitude to read literally. That is a
+property of PSI, not of this implementation.
+
+### Drift is now measured on the held-back years too
+**Decision:** Both pipelines replay drift across the final evaluation years as
+well, stored under `held_out_periods`, separate from `periods`. The dashboard
+plots them on the Score PSI charts as a marked, dotted series.
+
+**Reason:** The client asked for monitoring to reach the most recent vintages
+so COVID and the 2022 rate rises are visible. Extending the *monitoring
+window* would have spent the hold-out, which is the project's strongest
+integrity claim. Measuring drift on those years costs nothing, because PSI is
+unsupervised: no model is selected and no retrain is triggered from them.
+`run_strategy` still iterates only `split.monitoring_years`, so the retraining
+comparison is untouched, and the headline alert counts still cover the
+monitoring periods alone.
+
+**What it shows.** SBA FY2019–FY2021 come back red at 1.3124, 1.5812 and
+1.7854: drift keeps widening right through the pandemic, and the baseline
+model is further from the book at the end than at any monitored point.
+Freddie Mac is the more interesting shape — 2021 red at 1.3313, then 2022 and
+2023 amber at 0.2261 and 0.1617. The mortgage book moves sharply on the COVID
+vintages and then settles back towards the reference as rates normalise. That
+recovery is exactly what was invisible while monitoring stopped at 2020.
+
+### Overview takes a dataset selector
+**Decision:** The Overview tab renders either dataset through one
+`render_overview` function, chosen by a selector. It previously hardcoded SBA.
+
+**Reason:** The client asked for Freddie Mac to be reachable from the headline
+view. A selector is better than promoting one dataset over the other, since
+the project's argument rests on two datasets agreeing.

@@ -809,7 +809,7 @@
         },
         {
           "name": "sba_guaranteed_pct",
-          "psi": 2.564,
+          "psi": 2.5641,
           "ks": 0.4903,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1087,7 +1087,7 @@
         },
         {
           "name": "sba_guaranteed_pct",
-          "psi": 4.1606,
+          "psi": 4.1607,
           "ks": 0.5541,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1791,7 +1791,7 @@
         },
         {
           "name": "sba_guaranteed_pct",
-          "psi": 4.5775,
+          "psi": 4.5776,
           "ks": 0.6091,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1929,19 +1929,19 @@
           "is_categorical": false
         },
         {
-          "name": "InitialInterestRate",
-          "psi": 7.0351,
-          "ks": 0.8892,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "ProcessingMethod",
           "psi": 6.7565,
           "ks": null,
           "chi2_stat": 117404.3,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "naics_sector",
+          "psi": 5.5971,
+          "ks": null,
+          "chi2_stat": 49971.8,
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
@@ -2060,8 +2060,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 15.1327,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2199,8 +2199,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.7472,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2338,8 +2338,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.7161,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2477,8 +2477,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.7295,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2511,7 +2511,7 @@
       "score_psi": 1.6435,
       "score_alert": "red",
       "n_features_amber": 15,
-      "n_features_red": 13,
+      "n_features_red": 14,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
@@ -2616,8 +2616,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.7169,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2755,8 +2755,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.7268,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2894,8 +2894,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.6278,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -2928,7 +2928,7 @@
       "score_psi": 1.4415,
       "score_alert": "red",
       "n_features_amber": 15,
-      "n_features_red": 14,
+      "n_features_red": 15,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
@@ -3033,8 +3033,8 @@
         },
         {
           "name": "InitialInterestRate",
-          "psi": 14.3752,
-          "ks": 1.0,
+          "psi": 9.2094,
+          "ks": 0.0,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -3171,15 +3171,6 @@
           "is_categorical": true
         },
         {
-          "name": "InitialInterestRate",
-          "psi": 14.4065,
-          "ks": 1.0,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "BusinessAge",
           "psi": 10.0402,
           "ks": null,
@@ -3189,6 +3180,15 @@
           "is_categorical": true
         },
         {
+          "name": "InitialInterestRate",
+          "psi": 9.2094,
+          "ks": 0.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "ProcessingMethod",
           "psi": 6.929,
           "ks": null,
@@ -3196,6 +3196,425 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
+        }
+      ]
+    }
+  ],
+  "held_out_periods": [
+    {
+      "period": 2019,
+      "n_samples": 45671,
+      "default_rate_pct": 3.9,
+      "score_psi": 1.3124,
+      "score_alert": "red",
+      "n_features_amber": 15,
+      "n_features_red": 15,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "red",
+      "auc": 0.7348,
+      "auc_drop": 0.2184,
+      "gini": 0.4697,
+      "ks": 0.3505,
+      "pr_auc": 0.1227,
+      "brier": 0.09243,
+      "predicted_default_rate_pct": 19.15,
+      "calibration_gap_pct": 15.25,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 24183,
+          "mean_predicted": 0.0363,
+          "mean_actual": 0.0168
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 6000,
+          "mean_predicted": 0.1427,
+          "mean_actual": 0.0382
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3776,
+          "mean_predicted": 0.2499,
+          "mean_actual": 0.0318
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3674,
+          "mean_predicted": 0.3472,
+          "mean_actual": 0.0351
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2705,
+          "mean_predicted": 0.4499,
+          "mean_actual": 0.0462
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 2093,
+          "mean_predicted": 0.5454,
+          "mean_actual": 0.0827
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 1221,
+          "mean_predicted": 0.6453,
+          "mean_actual": 0.1785
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 959,
+          "mean_predicted": 0.7498,
+          "mean_actual": 0.2138
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 718,
+          "mean_predicted": 0.8468,
+          "mean_actual": 0.1462
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 342,
+          "mean_predicted": 0.926,
+          "mean_actual": 0.2047
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "interest_rate_missing",
+          "psi": 18.4188,
+          "ks": 1.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "FixedorVariableInterestInd",
+          "psi": 17.9058,
+          "ks": null,
+          "chi2_stat": 187356.0,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "BusinessAge",
+          "psi": 16.5825,
+          "ks": null,
+          "chi2_stat": 187323.48,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "InitialInterestRate",
+          "psi": 9.2094,
+          "ks": 0.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "ProcessingMethod",
+          "psi": 6.8267,
+          "ks": null,
+          "chi2_stat": 119097.34,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        }
+      ]
+    },
+    {
+      "period": 2020,
+      "n_samples": 36464,
+      "default_rate_pct": 2.58,
+      "score_psi": 1.5812,
+      "score_alert": "red",
+      "n_features_amber": 15,
+      "n_features_red": 15,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "red",
+      "auc": 0.7697,
+      "auc_drop": 0.1835,
+      "gini": 0.5395,
+      "ks": 0.3979,
+      "pr_auc": 0.0956,
+      "brier": 0.08676,
+      "predicted_default_rate_pct": 19.3,
+      "calibration_gap_pct": 16.72,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 19006,
+          "mean_predicted": 0.0401,
+          "mean_actual": 0.0077
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 5002,
+          "mean_predicted": 0.1421,
+          "mean_actual": 0.0232
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 2974,
+          "mean_predicted": 0.2496,
+          "mean_actual": 0.0266
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3003,
+          "mean_predicted": 0.3486,
+          "mean_actual": 0.031
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2422,
+          "mean_predicted": 0.4515,
+          "mean_actual": 0.0392
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 1769,
+          "mean_predicted": 0.5432,
+          "mean_actual": 0.0548
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 876,
+          "mean_predicted": 0.6472,
+          "mean_actual": 0.121
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 659,
+          "mean_predicted": 0.7492,
+          "mean_actual": 0.1487
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 492,
+          "mean_predicted": 0.8503,
+          "mean_actual": 0.1321
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 261,
+          "mean_predicted": 0.9276,
+          "mean_actual": 0.1724
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "interest_rate_missing",
+          "psi": 18.4188,
+          "ks": 1.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "FixedorVariableInterestInd",
+          "psi": 17.8644,
+          "ks": null,
+          "chi2_stat": 178149.0,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "BusinessAge",
+          "psi": 16.5082,
+          "ks": null,
+          "chi2_stat": 178112.18,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "InitialInterestRate",
+          "psi": 9.2094,
+          "ks": 0.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "ProcessingMethod",
+          "psi": 6.6395,
+          "ks": null,
+          "chi2_stat": 107022.09,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        }
+      ]
+    },
+    {
+      "period": 2021,
+      "n_samples": 45074,
+      "default_rate_pct": 2.61,
+      "score_psi": 1.7854,
+      "score_alert": "red",
+      "n_features_amber": 15,
+      "n_features_red": 15,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "red",
+      "auc": 0.7467,
+      "auc_drop": 0.2066,
+      "gini": 0.4933,
+      "ks": 0.4125,
+      "pr_auc": 0.1206,
+      "brier": 0.07346,
+      "predicted_default_rate_pct": 17.48,
+      "calibration_gap_pct": 14.87,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 24086,
+          "mean_predicted": 0.0438,
+          "mean_actual": 0.0103
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 7635,
+          "mean_predicted": 0.1438,
+          "mean_actual": 0.017
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 3908,
+          "mean_predicted": 0.2488,
+          "mean_actual": 0.0233
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 3226,
+          "mean_predicted": 0.3476,
+          "mean_actual": 0.0282
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 2290,
+          "mean_predicted": 0.4484,
+          "mean_actual": 0.0502
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 1612,
+          "mean_predicted": 0.5444,
+          "mean_actual": 0.0701
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 925,
+          "mean_predicted": 0.6475,
+          "mean_actual": 0.1405
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 661,
+          "mean_predicted": 0.7491,
+          "mean_actual": 0.174
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 530,
+          "mean_predicted": 0.8502,
+          "mean_actual": 0.1811
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 201,
+          "mean_predicted": 0.9257,
+          "mean_actual": 0.2438
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "interest_rate_missing",
+          "psi": 18.4188,
+          "ks": 1.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "FixedorVariableInterestInd",
+          "psi": 17.9244,
+          "ks": null,
+          "chi2_stat": 186759.0,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "BusinessAge",
+          "psi": 16.6067,
+          "ks": null,
+          "chi2_stat": 186726.26,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "InitialInterestRate",
+          "psi": 9.2094,
+          "ks": 0.0,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "JobsSupported",
+          "psi": 7.3967,
+          "ks": 0.9113,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         }
       ]
     }

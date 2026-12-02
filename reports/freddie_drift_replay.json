@@ -63,7 +63,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.0746,
+          "psi": 0.0747,
           "ks": 0.1035,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -72,8 +72,17 @@
         },
         {
           "name": "original_dti",
-          "psi": 0.0223,
+          "psi": 0.0239,
           "ks": 0.0609,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "green",
+          "is_categorical": false
+        },
+        {
+          "name": "credit_score",
+          "psi": 0.0207,
+          "ks": 0.0236,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "green",
@@ -84,15 +93,6 @@
           "psi": 0.0204,
           "ks": null,
           "chi2_stat": 869.14,
-          "chi2_pval": 0.0,
-          "alert": "green",
-          "is_categorical": true
-        },
-        {
-          "name": "property_type",
-          "psi": 0.0161,
-          "ks": null,
-          "chi2_stat": 809.47,
           "chi2_pval": 0.0,
           "alert": "green",
           "is_categorical": true
@@ -160,7 +160,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.189,
+          "psi": 0.1891,
           "ks": 0.1697,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -178,7 +178,7 @@
         },
         {
           "name": "original_dti",
-          "psi": 0.0748,
+          "psi": 0.074,
           "ks": 0.1138,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -187,7 +187,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.0434,
+          "psi": 0.0568,
           "ks": 0.0653,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -248,7 +248,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 2.1551,
+          "psi": 2.1546,
           "ks": 0.3852,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -257,7 +257,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.2521,
+          "psi": 0.2524,
           "ks": 0.1936,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -275,7 +275,7 @@
         },
         {
           "name": "original_dti",
-          "psi": 0.1423,
+          "psi": 0.1396,
           "ks": 0.1524,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -361,7 +361,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.2751,
+          "psi": 0.2756,
           "ks": 0.1979,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -379,7 +379,7 @@
         },
         {
           "name": "original_dti",
-          "psi": 0.1471,
+          "psi": 0.1439,
           "ks": 0.1523,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -451,7 +451,7 @@
         },
         {
           "name": "original_interest_rate",
-          "psi": 1.8811,
+          "psi": 1.881,
           "ks": 0.4435,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -460,7 +460,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.5029,
+          "psi": 0.5055,
           "ks": 0.2826,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -469,7 +469,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.187,
+          "psi": 0.2012,
           "ks": 0.1576,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -478,7 +478,7 @@
         },
         {
           "name": "original_dti",
-          "psi": 0.127,
+          "psi": 0.125,
           "ks": 0.1389,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -493,7 +493,7 @@
       "default_rate_pct": 0.84,
       "score_psi": 0.5691,
       "score_alert": "red",
-      "n_features_amber": 6,
+      "n_features_amber": 7,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "green",
@@ -541,7 +541,7 @@
         },
         {
           "name": "original_interest_rate",
-          "psi": 6.0547,
+          "psi": 6.0548,
           "ks": 0.8083,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -550,7 +550,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.6722,
+          "psi": 0.6996,
           "ks": 0.3054,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -559,7 +559,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.5786,
+          "psi": 0.5895,
           "ks": 0.3005,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -583,8 +583,8 @@
       "default_rate_pct": 0.88,
       "score_psi": 0.6252,
       "score_alert": "red",
-      "n_features_amber": 6,
-      "n_features_red": 5,
+      "n_features_amber": 7,
+      "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "red",
@@ -622,7 +622,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 7.0851,
+          "psi": 7.0929,
           "ks": 0.8437,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -639,6 +639,15 @@
           "is_categorical": true
         },
         {
+          "name": "original_dti",
+          "psi": 0.7676,
+          "ks": 0.0331,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "dti_missing",
           "psi": 0.7491,
           "ks": 0.2684,
@@ -649,17 +658,8 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.6608,
+          "psi": 0.6884,
           "ks": 0.3096,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
-          "name": "original_upb",
-          "psi": 0.4908,
-          "ks": 0.2692,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -673,8 +673,8 @@
       "default_rate_pct": 0.78,
       "score_psi": 0.7155,
       "score_alert": "red",
-      "n_features_amber": 6,
-      "n_features_red": 5,
+      "n_features_amber": 7,
+      "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "red",
@@ -726,7 +726,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 7.5702,
+          "psi": 7.632,
           "ks": 0.8787,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -743,6 +743,15 @@
           "is_categorical": true
         },
         {
+          "name": "original_dti",
+          "psi": 0.8615,
+          "ks": 0.0536,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "dti_missing",
           "psi": 0.8184,
           "ks": 0.2851,
@@ -753,17 +762,8 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.6596,
+          "psi": 0.6873,
           "ks": 0.3136,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
-          "name": "original_upb",
-          "psi": 0.4567,
-          "ks": 0.2687,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -777,8 +777,8 @@
       "default_rate_pct": 0.76,
       "score_psi": 0.9215,
       "score_alert": "red",
-      "n_features_amber": 6,
-      "n_features_red": 6,
+      "n_features_amber": 7,
+      "n_features_red": 7,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "red",
@@ -823,7 +823,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.4785,
+          "psi": 8.5406,
           "ks": 0.9651,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -840,6 +840,15 @@
           "is_categorical": true
         },
         {
+          "name": "original_dti",
+          "psi": 1.0472,
+          "ks": 0.0691,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "dti_missing",
           "psi": 0.9833,
           "ks": 0.3232,
@@ -850,17 +859,8 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.6408,
+          "psi": 0.6685,
           "ks": 0.3143,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
-          "name": "original_upb",
-          "psi": 0.507,
-          "ks": 0.2824,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -875,7 +875,7 @@
       "score_psi": 0.6495,
       "score_alert": "red",
       "n_features_amber": 8,
-      "n_features_red": 5,
+      "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "red",
@@ -920,7 +920,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.2494,
+          "psi": 8.3185,
           "ks": 0.9313,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -937,6 +937,15 @@
           "is_categorical": true
         },
         {
+          "name": "original_dti",
+          "psi": 0.8325,
+          "ks": 0.0723,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "dti_missing",
           "psi": 0.7265,
           "ks": 0.2629,
@@ -947,17 +956,8 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.4402,
+          "psi": 0.4465,
           "ks": 0.2594,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
-          "name": "credit_score",
-          "psi": 0.358,
-          "ks": 0.2247,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -972,7 +972,7 @@
       "score_psi": 0.5648,
       "score_alert": "red",
       "n_features_amber": 9,
-      "n_features_red": 4,
+      "n_features_red": 5,
       "feature_alert": "red",
       "auc_alert": "green",
       "overall_alert": "red",
@@ -1017,7 +1017,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.3165,
+          "psi": 8.3357,
           "ks": 0.9257,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1035,7 +1035,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.5224,
+          "psi": 0.5295,
           "ks": 0.2895,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1043,21 +1043,21 @@
           "is_categorical": false
         },
         {
-          "name": "credit_score",
-          "psi": 0.2931,
-          "ks": 0.1913,
+          "name": "original_dti",
+          "psi": 0.4208,
+          "ks": 0.1163,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
           "is_categorical": false
         },
         {
-          "name": "dti_missing",
-          "psi": 0.2313,
-          "ks": 0.1214,
+          "name": "credit_score",
+          "psi": 0.3147,
+          "ks": 0.1913,
           "chi2_stat": null,
           "chi2_pval": null,
-          "alert": "amber",
+          "alert": "red",
           "is_categorical": false
         }
       ]
@@ -1107,7 +1107,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.5997,
+          "psi": 8.626,
           "ks": 0.9603,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1125,7 +1125,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.7291,
+          "psi": 0.7384,
           "ks": 0.3414,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1134,7 +1134,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.3582,
+          "psi": 0.3869,
           "ks": 0.2093,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1142,13 +1142,13 @@
           "is_categorical": false
         },
         {
-          "name": "property_type",
-          "psi": 0.2028,
-          "ks": null,
-          "chi2_stat": 10402.47,
-          "chi2_pval": 0.0,
+          "name": "original_dti",
+          "psi": 0.2176,
+          "ks": 0.1121,
+          "chi2_stat": null,
+          "chi2_pval": null,
           "alert": "amber",
-          "is_categorical": true
+          "is_categorical": false
         }
       ]
     },
@@ -1190,7 +1190,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.5359,
+          "psi": 8.5888,
           "ks": 0.9646,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1208,7 +1208,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.9188,
+          "psi": 0.9287,
           "ks": 0.3876,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1217,7 +1217,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.3357,
+          "psi": 0.3645,
           "ks": 0.194,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1280,7 +1280,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 8.2125,
+          "psi": 8.2417,
           "ks": 0.9309,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1298,7 +1298,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.8326,
+          "psi": 0.845,
           "ks": 0.3677,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1307,7 +1307,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.2507,
+          "psi": 0.2762,
           "ks": 0.156,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1315,13 +1315,13 @@
           "is_categorical": false
         },
         {
-          "name": "original_dti",
-          "psi": 0.2104,
-          "ks": 0.1617,
-          "chi2_stat": null,
-          "chi2_pval": null,
+          "name": "property_type",
+          "psi": 0.2095,
+          "ks": null,
+          "chi2_stat": 10688.2,
+          "chi2_pval": 0.0,
           "alert": "amber",
-          "is_categorical": false
+          "is_categorical": true
         }
       ]
     },
@@ -1372,7 +1372,7 @@
         },
         {
           "name": "original_interest_rate",
-          "psi": 6.6899,
+          "psi": 6.7008,
           "ks": 0.828,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1381,7 +1381,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 0.8519,
+          "psi": 0.8661,
           "ks": 0.3723,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1399,7 +1399,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.2786,
+          "psi": 0.2991,
           "ks": 0.16,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1415,7 +1415,7 @@
       "score_psi": 0.554,
       "score_alert": "red",
       "n_features_amber": 12,
-      "n_features_red": 5,
+      "n_features_red": 6,
       "feature_alert": "red",
       "auc_alert": "amber",
       "overall_alert": "red",
@@ -1445,6 +1445,15 @@
       ],
       "top_drifting": [
         {
+          "name": "original_interest_rate",
+          "psi": 7.135,
+          "ks": 0.8794,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "channel",
           "psi": 7.0631,
           "ks": null,
@@ -1454,17 +1463,8 @@
           "is_categorical": true
         },
         {
-          "name": "original_interest_rate",
-          "psi": 7.0348,
-          "ks": 0.8794,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "original_upb",
-          "psi": 1.1713,
+          "psi": 1.194,
           "ks": 0.4402,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1473,7 +1473,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.344,
+          "psi": 0.3628,
           "ks": 0.1877,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1481,13 +1481,13 @@
           "is_categorical": false
         },
         {
-          "name": "property_type",
-          "psi": 0.2512,
-          "ks": null,
-          "chi2_stat": 13009.42,
-          "chi2_pval": 0.0,
+          "name": "original_dti",
+          "psi": 0.2878,
+          "ks": 0.1661,
+          "chi2_stat": null,
+          "chi2_pval": null,
           "alert": "red",
-          "is_categorical": true
+          "is_categorical": false
         }
       ]
     },
@@ -1497,7 +1497,7 @@
       "default_rate_pct": 1.66,
       "score_psi": 1.4482,
       "score_alert": "red",
-      "n_features_amber": 7,
+      "n_features_amber": 8,
       "n_features_red": 4,
       "feature_alert": "red",
       "auc_alert": "amber",
@@ -1522,7 +1522,7 @@
       "top_drifting": [
         {
           "name": "original_interest_rate",
-          "psi": 7.7778,
+          "psi": 8.3385,
           "ks": 0.9771,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1540,7 +1540,7 @@
         },
         {
           "name": "original_upb",
-          "psi": 1.7046,
+          "psi": 1.7502,
           "ks": 0.5249,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1549,7 +1549,7 @@
         },
         {
           "name": "credit_score",
-          "psi": 0.6103,
+          "psi": 0.6365,
           "ks": 0.2721,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1564,6 +1564,257 @@
           "chi2_pval": 0.0,
           "alert": "amber",
           "is_categorical": true
+        }
+      ]
+    }
+  ],
+  "held_out_periods": [
+    {
+      "period": 2021,
+      "n_samples": 50000,
+      "default_rate_pct": 1.0,
+      "score_psi": 1.3313,
+      "score_alert": "red",
+      "n_features_amber": 8,
+      "n_features_red": 4,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "red",
+      "auc": 0.7653,
+      "auc_drop": 0.0402,
+      "gini": 0.5306,
+      "ks": 0.4149,
+      "pr_auc": 0.0335,
+      "brier": 0.00992,
+      "predicted_default_rate_pct": 0.21,
+      "calibration_gap_pct": -0.79,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49999,
+          "mean_predicted": 0.0021,
+          "mean_actual": 0.01
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 1,
+          "mean_predicted": 0.125,
+          "mean_actual": 0.0
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "original_interest_rate",
+          "psi": 8.7609,
+          "ks": 0.9928,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "channel",
+          "psi": 6.6354,
+          "ks": null,
+          "chi2_stat": 127552.41,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "original_upb",
+          "psi": 1.6952,
+          "ks": 0.5114,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "credit_score",
+          "psi": 0.403,
+          "ks": 0.2048,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "original_dti",
+          "psi": 0.2412,
+          "ks": 0.1112,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "amber",
+          "is_categorical": false
+        }
+      ]
+    },
+    {
+      "period": 2022,
+      "n_samples": 50000,
+      "default_rate_pct": 1.84,
+      "score_psi": 0.2261,
+      "score_alert": "amber",
+      "n_features_amber": 14,
+      "n_features_red": 8,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "amber",
+      "auc": 0.7484,
+      "auc_drop": 0.0571,
+      "gini": 0.4967,
+      "ks": 0.3834,
+      "pr_auc": 0.0554,
+      "brier": 0.01808,
+      "predicted_default_rate_pct": 0.49,
+      "calibration_gap_pct": -1.35,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49998,
+          "mean_predicted": 0.0049,
+          "mean_actual": 0.0184
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 2,
+          "mean_predicted": 0.1155,
+          "mean_actual": 0.5
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "channel",
+          "psi": 6.9561,
+          "ks": null,
+          "chi2_stat": 138721.23,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "original_interest_rate",
+          "psi": 2.4413,
+          "ks": 0.5473,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "original_upb",
+          "psi": 1.6638,
+          "ks": 0.5163,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "loan_purpose",
+          "psi": 0.5589,
+          "ks": null,
+          "chi2_stat": 18128.27,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "original_dti",
+          "psi": 0.4649,
+          "ks": 0.2318,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        }
+      ]
+    },
+    {
+      "period": 2023,
+      "n_samples": 50000,
+      "default_rate_pct": 1.76,
+      "score_psi": 0.1617,
+      "score_alert": "amber",
+      "n_features_amber": 14,
+      "n_features_red": 11,
+      "feature_alert": "red",
+      "auc_alert": "amber",
+      "overall_alert": "amber",
+      "auc": 0.7827,
+      "auc_drop": 0.0228,
+      "gini": 0.5653,
+      "ks": 0.4363,
+      "pr_auc": 0.0554,
+      "brier": 0.0172,
+      "predicted_default_rate_pct": 0.63,
+      "calibration_gap_pct": -1.13,
+      "calibration_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 49993,
+          "mean_predicted": 0.0063,
+          "mean_actual": 0.0176
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 7,
+          "mean_predicted": 0.1137,
+          "mean_actual": 0.0
+        }
+      ],
+      "top_drifting": [
+        {
+          "name": "channel",
+          "psi": 7.4543,
+          "ks": null,
+          "chi2_stat": 155821.49,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "original_upb",
+          "psi": 1.7176,
+          "ks": 0.5318,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
+          "name": "loan_purpose",
+          "psi": 1.1918,
+          "ks": null,
+          "chi2_stat": 36726.87,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "first_time_homebuyer",
+          "psi": 0.6073,
+          "ks": null,
+          "chi2_stat": 33969.05,
+          "chi2_pval": 0.0,
+          "alert": "red",
+          "is_categorical": true
+        },
+        {
+          "name": "original_dti",
+          "psi": 0.562,
+          "ks": 0.273,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         }
       ]
     }

@@ -121,7 +121,24 @@ def run_sba_benchmark(
         print(f"  FY{r.period} | PSI={r.score_psi:.4f} | AUC={auc_str} "
               f"| Alert={r.overall_alert}")
 
-    replay_path = save_replay_results(drift_results, filename="sba_drift_replay.json")
+    # The held-back years are replayed for drift only. PSI needs no labels and
+    # no model choice, so this costs nothing in terms of the hold-out, and it
+    # puts the most recent years on the drift charts where a reviewer looks.
+    held_out_results = replay_monitoring(
+        df=df,
+        model=gbm_model,
+        year_col="ApprovalFY",
+        reference_years=list(split.reference_years),
+        monitoring_years=list(split.final_eval_years),
+        deployment_auc=deployment_auc,
+        prepare_fn=prepare_sba_features,
+    )
+    for r in held_out_results:
+        print(f"  [held out] {r.period} | PSI={r.score_psi:.4f} | Alert={r.overall_alert}")
+
+    replay_path = save_replay_results(
+        drift_results, filename="sba_drift_replay.json", held_out=held_out_results,
+    )
     print(f"  Saved to {replay_path}")
 
     # Step 6: Retraining strategies
