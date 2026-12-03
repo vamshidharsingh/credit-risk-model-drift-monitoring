@@ -443,3 +443,81 @@ recovery is exactly what was invisible while monitoring stopped at 2020.
 **Reason:** The client asked for Freddie Mac to be reachable from the headline
 view. A selector is better than promoting one dataset over the other, since
 the project's argument rests on two datasets agreeing.
+
+## Stage 7: Review round two, 3 December 2026
+
+### The reference defines the bins, and only the reference
+**Decision:** `_reference_bin_edges` builds the bin edges from the reference
+distribution alone. The current period is counted into those bins and never
+creates new ones. Three cases: a constant reference gets "equal to it" and
+"not"; a low-cardinality reference gets one bin per value with edges at the
+midpoints between them; anything else gets quantile edges. Outer edges are
+open.
+
+**Evidence:** The UCI heatmap read red for every feature in all 20 periods.
+Period 1 showed EDUCATION at 10.75 and PAY_5 at 10.65 while that period's
+score PSI was 0.0286.
+
+The cause was not drift. `_apply_drift` adds Gaussian noise to every numeric
+column, so an ordinal code such as EDUCATION (0–6) arrives as 600 distinct
+floats. The old value-based path took the union of reference and current
+values as its bins, so each perturbed reading became a bin of its own with a
+reference share of zero, floored, contributing a small positive term — a few
+hundred times over. The statistic was measuring how many distinct values the
+sample happened to contain.
+
+With edges at the midpoints between reference values, a reading of 2.37 falls
+in the bin centred on 2, which is where it belongs. UCI period 1 now reads
+EDUCATION 0.0113 and PAY_5 0.0089 against a score PSI of 0.0286, and the
+feature PSIs rise and fall with the injected intensity instead of sitting at
+the ceiling.
+
+**Scope:** the same function serves all three datasets. The headline figures
+are untouched — score PSI, every alert, every AUC and both strategy
+comparisons came back byte-identical, because none of them depend on feature
+PSI.
+
+**What the fix does not explain, stated plainly.** UCI still shows large
+feature PSIs on the monetary columns: BILL_AMT6 reads 2.28 in period 1 where
+the score PSI is 0.0286. That one is arithmetically correct and the cause is
+the benchmark's own injection rather than the statistic. `_apply_drift` adds
+`intensity * std` to every row of every numeric column. BILL_AMT6 has a
+standard deviation of 60,231 and 13.5% of its values sitting at exactly zero,
+so even the mildest injection shifts that entire spike by 6,023 and across
+three quantile boundaries. The distributions really have stopped overlapping
+in those bins.
+
+The distinction matters: the heatmap now discriminates, rising from 12 red
+features at the mildest injection to 20 at the severe phase and easing back
+in recovery, where before it was 20 of 20 in every period. A more realistic
+synthetic drift for monetary columns would be multiplicative rather than
+additive, so the zero spike survives. That is a change to the benchmark's
+design rather than a defect, and it is left as it is.
+
+### Strategy Comparison carries both datasets and explains the tie
+**Decision:** The tab shows SBA and Freddie Mac tables side by side, each with
+a Final Model column, above a note explaining why Scheduled and Triggered by
+Drift share a final AUC.
+
+**Reason:** Two rows showing an identical number to four decimals reads as a
+bug. It is not: both policies converge on the same champion, so the final
+evaluation scores one model twice. The Final Model column makes that visible
+without needing the note, and the note gives the reason — once drift turns
+red it mostly stays red, so the trigger fires in nearly every year the
+schedule does.
+
+### Phase colours no longer borrow the alert palette
+**Decision:** The UCI drift phases use a light-to-dark blue ramp with purple
+for recovery, not green / amber / red.
+
+**Reason:** Those three colours mean alert level everywhere else in the app. A
+Mild bar drawn green while its PSI sits in the red band states two
+contradictory things on one chart.
+
+### About cards are containers, not raw divs
+**Decision:** The About blocks use `st.container(key=...)` styled through
+`.st-key-*`, replacing a bare `<div>` written into `st.markdown`.
+
+**Reason:** Streamlit closes an unbalanced div immediately, so the opening tag
+rendered as an empty card and the content landed outside it. Three empty boxes
+on the page.

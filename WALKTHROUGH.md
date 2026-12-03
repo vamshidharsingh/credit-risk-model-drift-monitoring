@@ -160,8 +160,10 @@ A PSI of 0 means the two distributions are identical. The conventional reading i
 Three implementation details that matter, and the first one is the whole ballgame.
 
 - **The bins must be cut on the reference distribution, including for the score.** An earlier version of this project split the model's scores into ten equal slices between 0 and 1. That looks reasonable and is badly wrong for a default model, because the scores are not spread over [0, 1] at all: on the Freddie Mac reference years **98.6% of them sit below 0.10**, with a median of 0.0038. Nine of the ten slices were therefore nearly empty, both the reference and the current share of the first bin sat around 0.98, and the statistic could barely move however far the scores shifted. Freddie Mac read as perfectly stable for seventeen straight years, and three separate years returned an identical value to four decimal places, which is the giveaway that a metric has stopped measuring. Cut on reference quantiles instead, every bin carries an equal share of the reference and a shift anywhere in the distribution registers. The same seventeen years then show eleven red and one amber. **If you take one thing from this project, take that: a drift metric that never fires is not reassurance, it is a thing to go and check.**
-- **Numeric features use quantile bins** for the same reason, so skewed distributions like loan amount do not end up with nine empty bins and one full one.
-- **Features with 10 or fewer distinct values use value based bins.** This sounds minor and is not. `interest_rate_missing` is 1 for every single reference loan. Quantile binning collapses on a constant column and reports no drift forever, silently missing the largest real signal in the dataset.
+- **The bins come from the reference and nothing else.** The current period is counted into those bins; it never creates one. If it could, a feature would score a large PSI simply for containing more distinct values than the reference, which is a property of the sample rather than of the drift. This caught a second bug: the UCI benchmark adds Gaussian noise to every numeric column, so an ordinal code like education level arrives as 600 distinct floats. Taking the union of reference and current values as the bins gave each perturbed reading a bin of its own, and every feature read deep red in every period while the score PSI sat at 0.03.
+- **A low cardinality reference gets one bin per value, with edges at the midpoints between them.** Matching on exact equality would put a reading of 2.37 in a bin by itself rather than in the bin for 2, which is the mistake above. Midpoints put it where it belongs.
+- **A constant reference gets two bins: equal to that value, and not.** `interest_rate_missing` is 1 for every single reference loan. Quantile binning collapses on a constant column and reports no drift forever, silently missing the largest real signal in the dataset.
+- **Numeric features otherwise use quantile bins,** so skewed distributions like loan amount do not end up with nine empty bins and one full one.
 
 A fourth detail, which took two attempts to get right: **missing values get a bin of their own.**
 
@@ -314,6 +316,8 @@ Across 20 synthetic periods of injected drift the alerts come back **1 green, 2 
 
 Drift is injected deliberately and at known strength, so a working detector should stay quiet at the mildest level, escalate as the injection grows, and come back down as it is wound off. It does exactly that: green at 0.1, amber at 0.2, red from 0.3 through the severe phase, and back to amber by the final recovery period. That round trip is the sanity check the benchmark exists for.
 
+One honest wrinkle about the feature heatmap on this dataset. The injection adds `intensity × standard deviation` to every row of every numeric column, and the monetary columns are heavily zero inflated: 13.5% of BILL_AMT6 values are exactly zero and its standard deviation is 60,231. So even the mildest setting shifts that entire spike by about 6,000 and across several bin boundaries, which is genuine drift by construction and reads as a large feature PSI. The ordinal columns, where a 0.1 shift is a tenth of a category, behave as you would expect: education level reads 0.011 in period 1. A more realistic synthetic drift for money would be multiplicative rather than additive, so the zero spike survives the shift. That is a change to the benchmark's design rather than a defect, and it is left alone and written down instead.
+
 ### Monitoring the years you held back
 
 The final evaluation years are scored exactly once by a model that was already fixed, which is what makes them a fair test. That rule is about *model selection*: nothing about those years may influence which model you end up with.
@@ -398,6 +402,9 @@ You often cannot, automatically, and this project has a clean example. The large
 
 **Why champion and challenger rather than just deploying the new model?**
 Because most retrains are not improvements. Here 4 of 17 scheduled challengers failed to clear the bar and were rejected, and on Freddie Mac 5 of 14. In a real organisation every model swap costs validation, documentation and sign off, so swapping on noise is expensive as well as pointless.
+
+**Scheduled and Triggered by Drift show the same final AUC. Is that a bug?**
+No, and the dashboard now says so rather than leaving you to wonder. Both policies finish on the same champion model, so the final evaluation scores one model twice and gets one number. The reason they converge is that once drift turns red it mostly stays red, so the trigger fires in nearly every year the schedule does and promotes the same challengers. The difference between the two is cost, not accuracy: the same destination with fewer retraining runs. The Strategy Comparison table carries a Final Model column so this is visible rather than needing to be explained.
 
 **Why bootstrap the comparison?**
 A single AUC difference on one year of data is a point estimate with real uncertainty. Resampling 200 times gives an interval, so a 0.004 difference can be recognised as noise rather than treated as a win.

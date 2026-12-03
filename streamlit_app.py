@@ -151,6 +151,10 @@ section[data-testid="stSidebar"] .stMarkdown li {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.kpi-value-compact {
+    font-size: 1.05rem !important;
+    line-height: 1.35;
+}
 .kpi-value {
     font-size: 1.3rem;
     font-weight: 700;
@@ -329,15 +333,19 @@ hr {
     z-index: 1;
 }
 
-/* About page */
-.about-block {
+/* About page. These are real Streamlit containers, keyed so they can be
+   styled: writing a bare opening <div> into st.markdown gets closed
+   immediately, which draws an empty card and leaves the content outside it. */
+.st-key-about_block_1, .st-key-about_block_2, .st-key-about_block_3,
+.st-key-about_block_4, .st-key-about_block_5 {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 16px;
     padding: 28px;
     margin-bottom: 20px;
 }
-.about-block h4 {
+.st-key-about_block_1 h4, .st-key-about_block_2 h4, .st-key-about_block_3 h4,
+.st-key-about_block_4 h4, .st-key-about_block_5 h4 {
     color: #1e40af;
     font-weight: 600;
     margin-bottom: 12px;
@@ -492,19 +500,30 @@ PLOTLY_LAYOUT = dict(
 # ── Helpers ─────────────────────────────────────────────────────────────────
 
 
-def kpi_card(label: str, value: str, delta: str = "", delta_color: str = "neutral", accent: str = ""):
+def kpi_card(
+    label: str, value: str, delta: str = "", delta_color: str = "neutral",
+    accent: str = "", compact: bool = False,
+):
+    """A headline card. `compact` shrinks the value for text that is words
+    rather than a number, so it still fits the box on a narrow screen."""
     accent_class = f"accent-{accent}" if accent else ""
+    value_class = "kpi-value kpi-value-compact" if compact else "kpi-value"
     delta_html = ""
     if delta:
         delta_html = f'<div class="kpi-delta {delta_color}">{delta}</div>'
     html = (
         f'<div class="kpi-card {accent_class}">'
         f'<div class="kpi-label">{label}</div>'
-        f'<div class="kpi-value">{value}</div>'
+        f'<div class="{value_class}">{value}</div>'
         f'{delta_html}'
         f'</div>'
     )
     st.markdown(html, unsafe_allow_html=True)
+
+
+def alert_mix_text(n_green: int, n_amber: int, n_red: int) -> str:
+    """Alert counts written out, rather than 8G / 1A / 14R."""
+    return f"{n_green} Green · {n_amber} Amber · {n_red} Red"
 
 
 def section_header(title: str, icon: str = "", caption: str = ""):
@@ -520,9 +539,10 @@ def section_header(title: str, icon: str = "", caption: str = ""):
 def make_plotly_chart(fig: go.Figure, height: int = 450, title: str = ""):
     layout = dict(PLOTLY_LAYOUT)
     # A chart that asked for more room than the shared template gives, for event
-    # labels above the plot or a legend below it, keeps the larger margin.
+    # labels above the plot, a legend below it, or a label near the right edge,
+    # keeps the larger margin.
     margin = dict(layout["margin"])
-    for side in ("t", "b"):
+    for side in ("t", "b", "r"):
         asked = getattr(fig.layout.margin, side)
         if asked is not None and asked > margin[side]:
             margin[side] = asked
@@ -749,18 +769,70 @@ def render_retrain_events(strat_dict):
             st.dataframe(event_rows, use_container_width=True, hide_index=True)
 
 
-def render_comparison_table(comparison, label=""):
+def render_comparison_table(comparison, strategies=None):
+    """Summary table. With `strategies` it also names the model each one ended on.
+
+    That column is the answer to the obvious question about this table: two
+    rows showing the same final AUC look like a mistake until you can see they
+    finished on the same model.
+    """
+    by_name = {s["name"]: s for s in (strategies or [])}
     comp_rows = []
     for sname in ["never", "scheduled", "drift_triggered"]:
         c = comparison[sname]
-        comp_rows.append({
+        row = {
             "Strategy": strat_labels.get(sname, sname),
             "Retrains": c["n_retrains"],
             "Attempts": c["n_attempts"],
             "Mean Mon. AUC": f"{c['mean_monitoring_auc']:.4f}",
             "Mean Final AUC": f"{c['final_mean_auc']:.4f}",
-        })
+        }
+        s = by_name.get(sname)
+        if s and s.get("final_eval"):
+            row["Final Model"] = champion_label(s["final_eval"][0].get("champion", ""))
+        comp_rows.append(row)
     st.dataframe(comp_rows, use_container_width=True, hide_index=True)
+
+
+def render_tie_note():
+    """Explain any strategies that finish on the same number, from the data."""
+    bits = []
+    for label, data in (("SBA 7(a)", strategy_data),
+                        ("Freddie Mac", freddie_strategy_data if has_freddie else None)):
+        if not data:
+            continue
+        S = {s["name"]: s for s in data["strategies"]}
+        sched, trig = S.get("scheduled"), S.get("drift_triggered")
+        if not sched or not trig:
+            continue
+        champ_s = sched["final_eval"][0].get("champion")
+        champ_t = trig["final_eval"][0].get("champion")
+        if champ_s != champ_t:
+            continue
+        c = data["comparison"]
+        bits.append(
+            f"On <strong>{label}</strong> both end on {champ_label_plain(champ_s)}, "
+            f"so the final evaluation scores one model twice and returns one number. "
+            f"Triggered by Drift got there from {c['drift_triggered']['n_retrains']} "
+            f"promotions against Scheduled's {c['scheduled']['n_retrains']}."
+        )
+    if not bits:
+        return ""
+    return (
+        '<div class="note-card"><strong>Why Scheduled and Triggered by Drift share a '
+        "final AUC.</strong> They are not two models that happen to score the same. "
+        "Once drift turns red it mostly stays red, so the trigger fires in nearly "
+        "every year the schedule does and promotes the same challengers, converging "
+        "on the same champion. " + " ".join(bits) +
+        " The difference between the two policies is therefore cost, not accuracy: "
+        "the same destination, reached with fewer retraining runs.</div>"
+    )
+
+
+def champ_label_plain(name: str) -> str:
+    if name and name.startswith("gbm_FY"):
+        return "<code>" + name + "</code>"
+    return "the original baseline"
 
 
 def champion_label(name: str) -> str:
@@ -1025,10 +1097,11 @@ def render_overview(cfg):
     with c2:
         kpi_card(
             "Alerts",
-            f"{n_green}G / {n_amber}A / {n_red}R",
+            alert_mix_text(n_green, n_amber, n_red),
             f"{n_red} of {n_periods} periods red",
             "negative" if n_red else "neutral",
             accent="red" if n_red else "green",
+            compact=True,
         )
     with c3:
         kpi_card("Loans Scored", f"{total_loans:,}")
@@ -1037,11 +1110,11 @@ def render_overview(cfg):
     with c4:
         kpi_card("Avg Default", f"{avg_def_rate:.1f}%", "", "neutral", accent="amber")
     with c5:
-        kpi_card("Baseline AUC", f"{baseline_auc:.3f}", "at deployment", "neutral")
+        kpi_card("Baseline AUC", f"{baseline_auc:.4f}", "at deployment", "neutral")
     with c6:
         auc_change = latest_auc - baseline_auc if baseline_auc and latest_auc else 0
         kpi_card(
-            "Latest AUC", f"{latest_auc:.3f}", f"{auc_change:+.3f}",
+            "Latest AUC", f"{latest_auc:.4f}", f"{auc_change:+.4f}",
             "positive" if auc_change >= 0 else "negative",
         )
 
@@ -1269,8 +1342,8 @@ with tabs[tab_idx]:
     if has_sba:
         st.markdown(
             '<div class="hero-header">'
-            '<div class="hero-title">Model Performance by Strategy</div>'
-            '<div class="hero-subtitle">AUC over time under three retraining strategies: never retrain, scheduled yearly, and triggered by drift alerts</div>'
+            '<div class="hero-title">Model Performance by Strategy — SBA 7(a)</div>'
+            '<div class="hero-subtitle">AUC over time under three retraining strategies: never retrain, scheduled yearly, and triggered by drift alerts. The Freddie Mac equivalent is on the Freddie Mac tab.</div>'
             "</div>",
             unsafe_allow_html=True,
         )
@@ -1291,14 +1364,24 @@ with tabs[tab_idx]:
         st.markdown(
             '<div class="hero-header">'
             '<div class="hero-title">Strategy Comparison</div>'
-            '<div class="hero-subtitle">Comparing retraining strategies across monitoring and final evaluation periods</div>'
+            '<div class="hero-subtitle">Both datasets, across monitoring and the held back evaluation periods</div>'
             "</div>",
             unsafe_allow_html=True,
         )
 
-        section_header("Summary Metrics")
+        section_header("SBA 7(a) small business")
         comparison = strategy_data.get("comparison", {})
-        render_comparison_table(comparison)
+        render_comparison_table(comparison, strategy_data.get("strategies"))
+
+        if has_freddie:
+            st.markdown("<br>", unsafe_allow_html=True)
+            section_header("Freddie Mac mortgages")
+            render_comparison_table(
+                freddie_strategy_data.get("comparison", {}),
+                freddie_strategy_data.get("strategies"),
+            )
+
+        st.markdown(render_tie_note(), unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
 
@@ -1401,8 +1484,8 @@ if has_freddie:
                 fm_alert_tone = "neutral"
             kpi_card(
                 "Alerts",
-                f"{fm_n_green}G / {fm_n_amber}A / {fm_n_red}R",
-                fm_alert_note, fm_alert_tone,
+                alert_mix_text(fm_n_green, fm_n_amber, fm_n_red),
+                fm_alert_note, fm_alert_tone, compact=True,
             )
         with c3:
             kpi_card("Loans Scored", f"{fm_total_loans:,}")
@@ -1411,9 +1494,16 @@ if has_freddie:
         with c4:
             kpi_card("Avg Default", f"{fm_avg_def:.1f}%", "", "neutral", accent="amber")
         with c5:
-            kpi_card("Baseline AUC", f"{fm_base_auc:.4f}", "", "neutral")
+            kpi_card("Baseline AUC", f"{fm_base_auc:.4f}", "at deployment", "neutral")
         with c6:
-            kpi_card("Worst AUC", f"{fm_worst_auc:.4f}", f"{fm_worst_auc - fm_base_auc:+.4f}", "negative", accent="red")
+            # Same card as the Overview shows, so the two tabs agree. The worst
+            # year is called out under the AUC chart instead of competing here.
+            fm_latest_auc = fm_periods[-1]["auc"] if fm_periods else 0
+            fm_change = fm_latest_auc - fm_base_auc if fm_base_auc and fm_latest_auc else 0
+            kpi_card(
+                "Latest AUC", f"{fm_latest_auc:.4f}", f"{fm_change:+.4f}",
+                "positive" if fm_change >= 0 else "negative",
+            )
 
         if not fm_n_red and not fm_n_amber:
             fm_peak_psi = max(p["score_psi"] for p in fm_periods)
@@ -1506,7 +1596,7 @@ if has_freddie:
         render_strategy_auc(fm_strats, x_title="Origination Year")
 
         section_header("Strategy Comparison")
-        render_comparison_table(fm_comparison)
+        render_comparison_table(fm_comparison, freddie_strategy_data.get("strategies"))
 
         st.markdown("<br>", unsafe_allow_html=True)
 
@@ -1527,8 +1617,9 @@ if has_uci:
             '<div class="hero-header">'
             '<div class="hero-title">UCI Credit Card Synthetic Drift Benchmark</div>'
             '<div class="hero-subtitle">'
-            "30,000 Taiwan credit card clients · 40% reference split · "
-            "20 simulated periods with progressive feature shifts"
+            "30,000 Taiwan credit card clients · 12,000 of them (40%) form the "
+            "reference · 20 simulated periods of 600 drawn from the remaining "
+            "18,000, with progressive feature shifts"
             "</div></div>",
             unsafe_allow_html=True,
         )
@@ -1559,9 +1650,9 @@ if has_uci:
             n_uci_green = sum(1 for p in uci_periods if p["overall_alert"] == "green")
             kpi_card(
                 "Alerts",
-                f"{n_uci_green}G / {n_uci_amber}A / {n_uci_red}R",
+                alert_mix_text(n_uci_green, n_uci_amber, n_uci_red),
                 f"{n_uci_red} of {len(uci_periods)} periods red",
-                "negative", accent="red",
+                "negative", accent="red", compact=True,
             )
         with c6:
             kpi_card("Drift Phases", "4", "Simulated progression", "neutral")
@@ -1574,11 +1665,16 @@ if has_uci:
         uci_psis = [p["score_psi"] for p in uci_periods]
         uci_phases = [p["phase"] for p in uci_periods]
 
+        # Deliberately not green / amber / red. Those three mean alert level
+        # everywhere else in this app, and a Mild bar drawn green while its PSI
+        # sits in the red band says two contradictory things at once. This is a
+        # light-to-dark ramp for injected intensity, with a separate hue for
+        # the recovery phase because it is a different kind of period.
         phase_colors = {
-            "mild": "#16a34a",
-            "moderate": "#f59e0b",
-            "severe": "#dc2626",
-            "recovery": "#0ea5e9",
+            "mild": "#bfdbfe",
+            "moderate": "#60a5fa",
+            "severe": "#1d4ed8",
+            "recovery": "#7c3aed",
         }
 
         fig_uci_psi = go.Figure()
@@ -1632,18 +1728,19 @@ if has_uci:
             yaxis_title="AUC-ROC",
             yaxis_range=[0.4, 0.9],
         )
-        fig_uci_auc.add_vrect(x0=0.5, x1=5.5, fillcolor="#16a34a", opacity=0.04,
-                              annotation_text="Mild", annotation_position="top left",
-                              annotation_font=dict(size=11, color="#16a34a"))
-        fig_uci_auc.add_vrect(x0=5.5, x1=10.5, fillcolor="#f59e0b", opacity=0.04,
-                              annotation_text="Moderate", annotation_position="top left",
-                              annotation_font=dict(size=11, color="#d97706"))
-        fig_uci_auc.add_vrect(x0=10.5, x1=15.5, fillcolor="#dc2626", opacity=0.04,
-                              annotation_text="Severe", annotation_position="top left",
-                              annotation_font=dict(size=11, color="#dc2626"))
-        fig_uci_auc.add_vrect(x0=15.5, x1=20.5, fillcolor="#0ea5e9", opacity=0.04,
-                              annotation_text="Recovery", annotation_position="top left",
-                              annotation_font=dict(size=11, color="#0ea5e9"))
+        # Same palette as the phase bars above, and deliberately not the alert
+        # colours: a band labelled Mild drawn in green would read as "healthy"
+        # rather than "mild injected drift".
+        for x0, x1, phase in (
+            (0.5, 5.5, "mild"), (5.5, 10.5, "moderate"),
+            (10.5, 15.5, "severe"), (15.5, 20.5, "recovery"),
+        ):
+            fig_uci_auc.add_vrect(
+                x0=x0, x1=x1, fillcolor=phase_colors[phase], opacity=0.07,
+                line_width=0,
+                annotation_text=phase.title(), annotation_position="top left",
+                annotation_font=dict(size=11, color=phase_colors[phase]),
+            )
         make_plotly_chart(fig_uci_auc, 400, title="AUC Across Drift Phases")
 
         section_header("Top Feature Drift by Period", "", HEATMAP_CAPTION)
@@ -1681,8 +1778,8 @@ with tabs[tab_idx]:
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="about-block">', unsafe_allow_html=True)
-    st.markdown("""#### Methodology
+    with st.container(key="about_block_1"):
+        st.markdown("""#### Methodology
 
 We trained a probability of default model on the earliest years of real lending
 data, then replayed it through decades of new loans to see how it holds up over
@@ -1700,12 +1797,10 @@ reported beside it, but they do not set the alert. Fourth, three retraining
 strategies are compared using champion/challenger testing backed by bootstrap
 confidence intervals.
 """)
-    st.markdown("</div>", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
-    with col1:
-        st.markdown('<div class="about-block">', unsafe_allow_html=True)
+    with col1, st.container(key="about_block_2"):
         st.markdown("""#### Retraining Strategies
 
 | Strategy | Rule |
@@ -1719,10 +1814,8 @@ year: it beats the sitting champion by at least 0.005 AUC, and the 200 round
 bootstrap interval for that gain stays above zero. An edge that could be noise
 is not enough.
 """)
-        st.markdown("</div>", unsafe_allow_html=True)
 
-    with col2:
-        st.markdown('<div class="about-block">', unsafe_allow_html=True)
+    with col2, st.container(key="about_block_3"):
         st.markdown("""#### Design Principles
 
 The model only sees data that would have been available at each point in time,
@@ -1740,26 +1833,33 @@ dashboard always means the same thing:
 | Amber | 0.10 to 0.25 | Noticeable shift, worth watching |
 | Red | Above 0.25 | Large shift, the model is scoring a different population |
 """)
-        st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<div class="about-block">', unsafe_allow_html=True)
-    st.markdown("""#### Datasets
+    with st.container(key="about_block_4"):
+        st.markdown("""#### Datasets
 
 | Dataset | Records | Scored in monitoring | Time Span | Outcome Window | Use |
 |---------|---------|----------------------|-----------|----------------|-----|
 | **SBA 7(a) FOIA** | 1,667,271 in usable years, 1,461,925 labelled | 1,193,031 | FY1991 to 2021 | 5 years | Primary: real world drift replay |
 | **Freddie Mac SFLLD** | 1,250,000 (50,000 per vintage) | 850,000 | 1999 to 2023 | 24 months | Mortgage drift replay |
-| **UCI Credit Card** | 30,000 | 12,000 across 20 periods | Single snapshot | N/A | Benchmark: synthetic drift test |
+| **UCI Credit Card** | 30,000, of which 12,000 are the reference | 12,000 across 20 periods of 600 | Single snapshot | N/A | Benchmark: synthetic drift test |
 
 Records counts every loan in the usable years. Scored in monitoring counts the
 ones the replay actually graded, which excludes the reference years the model
 trained on and the final evaluation years held back to the end.
+
+**Every year shown has a closed outcome window.** The SBA extract is dated
+30 September 2026 and the window is 5 years, so FY2021 closed on exactly that
+date and FY2022 would not close until September 2027, which is why the data
+stops at FY2021. Freddie Mac performance data runs to June 2026 against a
+24 month window, so the 2023 vintages closed in December 2025 and 2024 would
+need December 2026. No year in this dashboard has a partial outcome window,
+so no default rate here is understated by loans that have not had time to go
+bad.
 """)
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if has_freddie:
-        st.markdown('<div class="about-block">', unsafe_allow_html=True)
-        st.markdown("""#### Freddie Mac Findings
+        with st.container(key="about_block_5"):
+            st.markdown("""#### Freddie Mac Findings
 
 The Freddie Mac dataset covers 25 years of mortgage originations (1999 to 2023),
 with 50,000 sample loans per vintage year. A loan counts as defaulted if it goes
@@ -1784,7 +1884,6 @@ Retraining is worth less here than on SBA, 0.0123 of AUC rather than 0.17. The
 against six years for SBA, and the mortgage book had no equivalent of SBA's
 FY2009 reporting change.
 """)
-        st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("---")
     st.markdown(

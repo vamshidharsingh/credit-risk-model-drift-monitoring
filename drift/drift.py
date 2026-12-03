@@ -22,6 +22,47 @@ from drift.config import (
 # ── PSI ─────────────────────────────────────────────────────────────────────
 
 
+def _reference_bin_edges(ref: np.ndarray, n_bins: int) -> np.ndarray | None:
+    """Bin edges taken from the reference distribution alone.
+
+    The current period never defines a bin. If it did, a feature could score a
+    large PSI purely for having more distinct values than the reference, which
+    is a property of the sample rather than of the drift.
+
+    Three cases, by how the reference is shaped:
+
+    * **Constant.** One value and nothing else. Two bins: equal to it, and not.
+      Enough to catch a field that was fixed and no longer is.
+    * **Few distinct values** (an ordinal code, a small integer, an indicator).
+      One bin per reference value, with edges at the midpoints between them, so
+      a current value that has been nudged off the exact integer still lands in
+      the bin it belongs to. Matching on exact equality instead would put every
+      perturbed value in its own bin and the statistic would measure noise.
+    * **Continuous.** Quantile edges, so each bin holds an equal share of the
+      reference.
+
+    The outer edges are open, so current values beyond the reference range are
+    counted in the end bins rather than dropped.
+    """
+    uniq = np.unique(ref)
+
+    if len(uniq) == 1:
+        v = uniq[0]
+        step = max(abs(v), 1.0) * 1e-6
+        return np.array([-np.inf, v - step, v + step, np.inf])
+
+    if len(uniq) <= n_bins:
+        midpoints = (uniq[:-1] + uniq[1:]) / 2.0
+        return np.concatenate([[-np.inf], midpoints, [np.inf]])
+
+    edges = np.unique(np.percentile(ref, np.linspace(0, 100, n_bins + 1)))
+    if len(edges) < 2:
+        return None
+    edges[0] = -np.inf
+    edges[-1] = np.inf
+    return edges
+
+
 def compute_psi_numeric(
     reference: np.ndarray,
     current: np.ndarray,
@@ -71,25 +112,14 @@ def compute_psi_numeric(
     ref_weight = len(ref) / n_ref
     cur_weight = len(cur) / n_cur
 
-    n_unique_ref = len(np.unique(ref))
+    bin_edges = _reference_bin_edges(ref, n_bins)
+    if bin_edges is None:
+        return float(psi)
 
-    if n_unique_ref <= n_bins:
-        all_vals = np.unique(np.concatenate([ref, cur]))
-        if len(all_vals) < 2:
-            return float(psi)
-        ref_pcts = np.array([float(np.mean(ref == v)) for v in all_vals]) * ref_weight
-        cur_pcts = np.array([float(np.mean(cur == v)) for v in all_vals]) * cur_weight
-    else:
-        quantiles = np.linspace(0, 100, n_bins + 1)
-        bin_edges = np.unique(np.percentile(ref, quantiles))
-        if len(bin_edges) < 2:
-            return float(psi)
-        bin_edges[0] = -np.inf
-        bin_edges[-1] = np.inf
-        ref_counts = np.histogram(ref, bins=bin_edges)[0]
-        cur_counts = np.histogram(cur, bins=bin_edges)[0]
-        ref_pcts = ref_counts / max(ref_counts.sum(), 1) * ref_weight
-        cur_pcts = cur_counts / max(cur_counts.sum(), 1) * cur_weight
+    ref_counts = np.histogram(ref, bins=bin_edges)[0]
+    cur_counts = np.histogram(cur, bins=bin_edges)[0]
+    ref_pcts = ref_counts / max(ref_counts.sum(), 1) * ref_weight
+    cur_pcts = cur_counts / max(cur_counts.sum(), 1) * cur_weight
 
     ref_pcts = np.maximum(ref_pcts, floor)
     cur_pcts = np.maximum(cur_pcts, floor)

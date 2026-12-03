@@ -522,7 +522,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 2.3282,
+          "psi": 2.8324,
           "ks": 0.4203,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -651,18 +651,18 @@
       ],
       "top_drifting": [
         {
-          "name": "sba_guaranteed_pct",
-          "psi": 3.6241,
-          "ks": 0.6742,
+          "name": "JobsSupported",
+          "psi": 4.0314,
+          "ks": 0.5529,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
           "is_categorical": false
         },
         {
-          "name": "JobsSupported",
-          "psi": 3.3249,
-          "ks": 0.5529,
+          "name": "sba_guaranteed_pct",
+          "psi": 3.6241,
+          "ks": 0.6742,
           "chi2_stat": null,
           "chi2_pval": null,
           "alert": "red",
@@ -790,6 +790,15 @@
       ],
       "top_drifting": [
         {
+          "name": "JobsSupported",
+          "psi": 4.1962,
+          "ks": 0.5935,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
+        },
+        {
           "name": "naics_sector",
           "psi": 4.0119,
           "ks": null,
@@ -797,15 +806,6 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
-        },
-        {
-          "name": "JobsSupported",
-          "psi": 3.7019,
-          "ks": 0.5935,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
         },
         {
           "name": "sba_guaranteed_pct",
@@ -939,7 +939,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 4.2509,
+          "psi": 4.4635,
           "ks": 0.6455,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1078,7 +1078,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 5.3499,
+          "psi": 4.8664,
           "ks": 0.74,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1217,7 +1217,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 5.12,
+          "psi": 4.7244,
           "ks": 0.7183,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -1346,15 +1346,6 @@
       ],
       "top_drifting": [
         {
-          "name": "JobsSupported",
-          "psi": 5.9017,
-          "ks": 0.786,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "naics_sector",
           "psi": 5.63,
           "ks": null,
@@ -1371,6 +1362,15 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
+        },
+        {
+          "name": "JobsSupported",
+          "psi": 5.3127,
+          "ks": 0.786,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         },
         {
           "name": "sba_guaranteed_pct",
@@ -1485,15 +1485,6 @@
       ],
       "top_drifting": [
         {
-          "name": "JobsSupported",
-          "psi": 8.0301,
-          "ks": 0.9208,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "ProcessingMethod",
           "psi": 7.7139,
           "ks": null,
@@ -1501,6 +1492,15 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
+        },
+        {
+          "name": "JobsSupported",
+          "psi": 6.2401,
+          "ks": 0.9208,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         },
         {
           "name": "naics_sector",
@@ -1624,15 +1624,6 @@
       ],
       "top_drifting": [
         {
-          "name": "JobsSupported",
-          "psi": 8.7519,
-          "ks": 0.9502,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "ProcessingMethod",
           "psi": 8.1875,
           "ks": null,
@@ -1640,6 +1631,15 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
+        },
+        {
+          "name": "JobsSupported",
+          "psi": 6.5285,
+          "ks": 0.9502,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         },
         {
           "name": "naics_sector",
@@ -1763,15 +1763,6 @@
       ],
       "top_drifting": [
         {
-          "name": "JobsSupported",
-          "psi": 8.7196,
-          "ks": 0.9524,
-          "chi2_stat": null,
-          "chi2_pval": null,
-          "alert": "red",
-          "is_categorical": false
-        },
-        {
           "name": "ProcessingMethod",
           "psi": 8.1718,
           "ks": null,
@@ -1779,6 +1770,15 @@
           "chi2_pval": 0.0,
           "alert": "red",
           "is_categorical": true
+        },
+        {
+          "name": "JobsSupported",
+          "psi": 6.9131,
+          "ks": 0.9524,
+          "chi2_stat": null,
+          "chi2_pval": null,
+          "alert": "red",
+          "is_categorical": false
         },
         {
           "name": "naics_sector",
@@ -1921,7 +1921,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 8.6317,
+          "psi": 7.2014,
           "ks": 0.9545,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -2069,7 +2069,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 8.4886,
+          "psi": 7.276,
           "ks": 0.9524,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -2208,7 +2208,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 7.1175,
+          "psi": 6.8417,
           "ks": 0.8972,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -2356,7 +2356,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 6.3783,
+          "psi": 6.2394,
           "ks": 0.8487,
           "chi2_stat": null,
           "chi2_pval": null,
@@ -3609,7 +3609,7 @@
         },
         {
           "name": "JobsSupported",
-          "psi": 7.3967,
+          "psi": 7.0107,
           "ks": 0.9113,
           "chi2_stat": null,
           "chi2_pval": null,

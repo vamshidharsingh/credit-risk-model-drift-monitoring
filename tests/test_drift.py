@@ -50,6 +50,47 @@ class TestPSINumeric:
         assert compute_psi_numeric(ref, cur) == 0.0
 
 
+class TestPSIBinsComeFromTheReference:
+    """The current period must never define a bin."""
+
+    def test_noise_on_a_discrete_feature_does_not_explode_the_psi(self):
+        """The bug this guards against.
+
+        An ordinal code with a little noise added is still the same
+        distribution. Matching on exact values would give every perturbed
+        reading a bin of its own, and the statistic would measure how many
+        distinct values the sample happens to contain.
+        """
+        rng = np.random.default_rng(42)
+        ref = rng.integers(0, 7, 12_000).astype(float)
+        cur = rng.integers(0, 7, 600).astype(float) + rng.normal(0, 0.05, 600)
+        assert compute_psi_numeric(ref, cur) < 0.10
+
+    def test_a_real_shift_in_a_discrete_feature_is_still_caught(self):
+        rng = np.random.default_rng(42)
+        ref = rng.integers(0, 7, 12_000).astype(float)
+        cur = rng.integers(4, 7, 600).astype(float)
+        assert compute_psi_numeric(ref, cur) > 0.25
+
+    def test_psi_does_not_grow_with_the_number_of_distinct_values(self):
+        """Same underlying distribution, more distinct values in one sample."""
+        rng = np.random.default_rng(7)
+        ref = rng.integers(0, 5, 10_000).astype(float)
+        coarse = rng.integers(0, 5, 2_000).astype(float)
+        fine = coarse + rng.normal(0, 0.02, 2_000)
+        assert compute_psi_numeric(ref, fine) < compute_psi_numeric(ref, coarse) + 0.05
+
+    def test_a_constant_reference_detects_new_values(self):
+        """interest_rate_missing: 1 for every reference loan, then mixed."""
+        ref = np.ones(10_000)
+        cur = np.concatenate([np.ones(5_000), np.zeros(5_000)])
+        assert compute_psi_numeric(ref, cur) > 1.0
+
+    def test_a_constant_reference_that_stays_constant_is_zero(self):
+        ref = np.ones(10_000)
+        assert compute_psi_numeric(ref, np.ones(2_000)) == pytest.approx(0, abs=0.01)
+
+
 class TestPSIMissingValues:
     """Missing is a bin, not rows to throw away."""
 

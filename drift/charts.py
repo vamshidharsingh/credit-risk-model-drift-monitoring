@@ -125,7 +125,20 @@ def add_event_annotations(
     if not events:
         return fig
 
+    lo, hi = min(xs), max(xs)
+    span = (hi - lo) or 1.0
+
     for year, label in events.items():
+        # A label sitting on the last or first marker runs off the plot, so it
+        # is anchored inward there instead of being centred on its line.
+        position = (year - lo) / span
+        if position > 0.88:
+            xanchor = "right"
+        elif position < 0.12:
+            xanchor = "left"
+        else:
+            xanchor = "center"
+
         fig.add_vline(
             x=year,
             line=dict(color=MUTED, width=1, dash="dot"),
@@ -134,11 +147,15 @@ def add_event_annotations(
                 font=dict(size=10, color=MUTED),
                 textangle=-90,
                 yanchor="bottom",
-                xanchor="center",
+                xanchor=xanchor,
             ),
             annotation_position="top",
         )
+
     fig.update_layout(margin_t=EVENT_LABEL_MARGIN)
+    # Still give the edge a little room, so a long label has somewhere to go.
+    if max(events) >= hi - 0.12 * span:
+        fig.update_layout(margin_r=max(fig.layout.margin.r or 0, 48))
     return fig
 
 
