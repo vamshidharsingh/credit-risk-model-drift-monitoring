@@ -2,14 +2,16 @@
 
 Measures how much a loan default model loses as the world changes around it, and what each retraining policy is worth in return. Built for credit risk and model governance teams.
 
+### ▶ [Open the live dashboard](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)
+
+Runs in the browser. Nothing to install.
+
+[![Live dashboard](https://img.shields.io/badge/Live%20dashboard-open-FF4B4B?logo=streamlit&logoColor=white)](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-78%20passing-16a34a)
-![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-88%20passing-16a34a)
 ![Datasets](https://img.shields.io/badge/datasets-3-2563eb)
 
-**Live demo:** to be added once the app is deployed.
-
-![Credit Risk Drift Monitoring dashboard showing the SBA 7(a) overview with alert cards and a timeline of green, amber and red drift alerts across 23 years](docs/images/dashboard_overview.png)
+[![Credit Risk Drift Monitoring dashboard showing the SBA 7(a) overview with alert cards and a timeline of green, amber and red drift alerts across 23 years](docs/images/dashboard_overview.png)](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)
 
 *The Overview screen. The model held steady for eight years, then drifted red from FY2005 and never recovered, with its scoring quality falling from 0.953 to 0.763.*
 
@@ -256,4 +258,4 @@ credit-risk-model-drift-monitoring/
 
 **Vamshidhar Singh**
 
-[GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/)
+[GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/) · [Live dashboard](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)

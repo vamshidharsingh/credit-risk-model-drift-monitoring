@@ -2,6 +2,8 @@
 
 Everything this project does, in order, in plain words first and then in technical detail. The last part, [Questions an interviewer will ask](#13-questions-an-interviewer-will-ask), works through the questions this project tends to attract and answers each one with the numbers from this repository.
 
+The dashboard itself is live at **[credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)**.
+
 If you want the short version, read the [README](README.md). If you want the reasoning behind a specific choice, read [docs/decisions.md](docs/decisions.md). This file sits in between and is meant to be read start to finish.
 
 ## Contents
@@ -507,4 +509,4 @@ python -c "from drift.uci.benchmark import run_uci_benchmark; run_uci_benchmark(
 
 **Vamshidhar Singh**
 
-[GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/)
+[GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/) · [Live dashboard](https://credit-risk-model-drift-monitoring-fmb7ghdtzj7xhhu9lx4pqm.streamlit.app/)
