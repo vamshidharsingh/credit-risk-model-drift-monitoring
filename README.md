@@ -254,6 +254,6 @@ credit-risk-model-drift-monitoring/
 
 ## Author
 
-**Vamshi**
+**Vamshidhar Singh**
 
 [GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/)

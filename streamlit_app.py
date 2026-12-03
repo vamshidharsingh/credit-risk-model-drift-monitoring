@@ -533,6 +533,11 @@ def make_plotly_chart(fig: go.Figure, height: int = 450, title: str = ""):
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
 
+AUTHOR_NAME = "Vamshidhar Singh"
+AUTHOR_GITHUB = "https://github.com/vamshidharsingh"
+AUTHOR_LINKEDIN = "https://www.linkedin.com/in/vamshidhars1/"
+
+
 strat_labels = {
     "never": "Never Retrain",
     "scheduled": "Scheduled (Yearly)",
@@ -934,6 +939,17 @@ def render_final_eval(strat_dict):
 
 with st.sidebar:
     st.markdown("## Credit Risk Drift Monitor")
+    st.markdown(
+        f'<div style="font-size:0.8rem; color:#93c5fd; margin:-10px 0 2px 0;">'
+        f"by {AUTHOR_NAME}</div>"
+        f'<div style="font-size:0.75rem; margin-bottom:4px;">'
+        f'<a href="{AUTHOR_GITHUB}" target="_blank" '
+        f'style="color:#64748b; text-decoration:none;">GitHub</a>'
+        f'<span style="color:#475569;"> · </span>'
+        f'<a href="{AUTHOR_LINKEDIN}" target="_blank" '
+        f'style="color:#64748b; text-decoration:none;">LinkedIn</a></div>',
+        unsafe_allow_html=True,
+    )
     st.markdown("---")
 
     datasets_available = []
@@ -1772,10 +1788,12 @@ FY2009 reporting change.
 
     st.markdown("---")
     st.markdown(
-        '<div style="text-align:center; padding: 24px 0 8px 0;">'
-        '<div style="font-size:1rem; font-weight:600; color:#0f172a; margin-bottom:8px;">'
+        '<div style="text-align:center; padding: 24px 0 4px 0;">'
+        '<div style="font-size:1rem; font-weight:600; color:#0f172a; margin-bottom:6px;">'
         "Credit Risk Model Drift Monitoring</div>"
-        '<div style="font-size:0.82rem; color:#64748b; margin-bottom:16px;">'
+        f'<div style="font-size:0.95rem; color:#1e40af; font-weight:600; '
+        f'margin-bottom:6px;">Built by {AUTHOR_NAME}</div>'
+        '<div style="font-size:0.82rem; color:#64748b; margin-bottom:4px;">'
         "Data sources: SBA 7(a) FOIA, Freddie Mac SFLLD, UCI Credit Card</div>"
         "</div>",
         unsafe_allow_html=True,
@@ -1783,6 +1801,5 @@ FY2009 reporting change.
     footer_col1, footer_col2, footer_col3 = st.columns([1, 1, 1])
     with footer_col2:
         st.markdown(
-            '[GitHub](https://github.com/vamshidharsingh) · '
-            '[LinkedIn](https://www.linkedin.com/in/vamshidhars1/)'
+            f'[GitHub]({AUTHOR_GITHUB}) · [LinkedIn]({AUTHOR_LINKEDIN})'
         )

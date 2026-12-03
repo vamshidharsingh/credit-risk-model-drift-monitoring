@@ -495,3 +495,9 @@ python -c "from drift.uci.benchmark import run_uci_benchmark; run_uci_benchmark(
 | `streamlit_app.py` | The dashboard. Reads JSON, trains nothing. |
 | `reports/*.json` | Pipeline output. The dashboard's only data source. |
 | `docs/decisions.md` | Every design decision with its reasoning. |
+
+---
+
+**Vamshidhar Singh**
+
+[GitHub @vamshidharsingh](https://github.com/vamshidharsingh) · [LinkedIn](https://www.linkedin.com/in/vamshidhars1/)
